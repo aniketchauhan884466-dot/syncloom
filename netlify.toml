@@ -1,0 +1,20 @@
+# Netlify deployment: static assets come from public/, everything else runs in
+# the Express function. Set PUBLIC_BASE_URL in Site settings → Environment.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = "npm install --omit=dev"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["views/**", "shared/**", "public/**", "docs/**"]
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/server"
+  status = 200
+  force = false
+
+[build.environment]
+  NODE_VERSION = "20"
+  PLATFORM = "serverless"

@@ -1,0 +1,201 @@
+<%- include('../partials/head') %>
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><span class="badge-dot"></span>Free · no account · no video is uploaded anywhere</span>
+        <h1>Watch many videos as <span class="accent">one synchronised</span> performance.</h1>
+        <p class="lede">SyncLoom puts up to sixteen YouTube videos on a single stage, aligns them with millisecond audio cues, and keeps them together with drift correction, loops and timed sessions. The same studio includes a browser-testing lab that reports what it actually verified.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="/multi-view"><%- include('../partials/icon', { name: 'play' }) %>Open the multi view</a>
+          <a class="btn btn-lg" href="/browser-testing"><%- include('../partials/icon', { name: 'monitor' }) %>Try the testing lab</a>
+        </div>
+        <div class="hero-meta">
+          <span><%- include('../partials/icon', { name: 'check' }) %>Official YouTube player</span>
+          <span><%- include('../partials/icon', { name: 'check' }) %>Cues to the millisecond</span>
+          <span><%- include('../partials/icon', { name: 'check' }) %>Share links, no signup</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-frame">
+          <div class="hero-frame-inner">
+            <div class="mini-grid">
+              <div class="mini-tile" style="background:linear-gradient(145deg,#241d4d,#111426)">
+                <span class="mini-label">P1 · cue 0:12.400</span>
+              </div>
+              <div class="mini-tile" style="background:linear-gradient(145deg,#0f3b3a,#101522)">
+                <span class="mini-label">P2 · cue 0:05.050</span>
+              </div>
+              <div class="mini-tile" style="background:linear-gradient(145deg,#3a1f33,#12111c)">
+                <span class="mini-label">P3 · cue 1:02.000</span>
+              </div>
+              <div class="mini-tile" style="background:linear-gradient(145deg,#1b2b4d,#0f131f)">
+                <span class="mini-label">P4 · cue 0:00.000</span>
+              </div>
+            </div>
+            <div class="hero-caption">
+              <span class="mini-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span>Synced · max drift 0.08s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">Two tools, one studio</span>
+      <h2>Built for comparing content, and for proving that your own site works</h2>
+      <p>Both modules run on the same Node.js server. Nothing is a mock-up: the players are real YouTube embeds, and every testing number is produced by a real browser or a real HTTP request.</p>
+    </div>
+    <div class="grid-2">
+      <article class="card card-pad">
+        <div class="feature-icon"><%- include('../partials/icon', { name: 'layers' }) %></div>
+        <h3 style="margin-top:14px">YouTube Multi View</h3>
+        <p class="muted" style="font-size:.9rem">Add videos by link, channel uploads or search. Give each one an audio cue, then press Sync all. Per-player volume, speed and loop, eleven layouts, a session timer that is separate from video length, and share links that carry every setting.</p>
+        <ul class="prose" style="padding-left:1.1em;font-size:.86rem;margin-top:10px">
+          <li>Audio cues to the millisecond, set from the playhead</li>
+          <li>Drift correction while playing, with measured drift shown</li>
+          <li>Loop all, loop one, or restart from the cue</li>
+          <li>Custom session length with a live countdown</li>
+        </ul>
+        <div class="row" style="margin-top:16px">
+          <a class="btn btn-primary btn-sm" href="/multi-view">Open multi view<%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+          <a class="btn btn-sm" href="/guides/sync-audio-cues">Read the sync guide</a>
+        </div>
+      </article>
+      <article class="card card-pad">
+        <div class="feature-icon"><%- include('../partials/icon', { name: 'monitor' }) %></div>
+        <h3 style="margin-top:14px">Browser Testing Lab</h3>
+        <p class="muted" style="font-size:.9rem">Check that your pages load, verify that a video player really plays, or measure latency under controlled load. Each test runs in an isolated browser context and writes structured results you can download as JSON, JSONL or a ZIP.</p>
+        <ul class="prose" style="padding-left:1.1em;font-size:.86rem;margin-top:10px">
+          <li>Pageview mode with optional same-origin crawling</li>
+          <li>Video mode that measures playhead progress, not a guess</li>
+          <li>Stress mode with p50/p95/p99 latency and error rate</li>
+          <li>Atomic summaries, preserved partial results, honest statuses</li>
+        </ul>
+        <div class="row" style="margin-top:16px">
+          <a class="btn btn-primary btn-sm" href="/browser-testing">Open the lab<%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+          <a class="btn btn-sm" href="/guides/safe-load-testing">Read the load-test guide</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">Why it works</span>
+      <h2>Synchronisation that admits when a player is late</h2>
+      <p>Most multi-view pages start every player and hope for the best. SyncLoom waits for each player to reach its cue, starts them in the same tick, then measures the slowest start and the drift between playheads.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card feature-card">
+        <div class="feature-icon"><%- include('../partials/icon', { name: 'target' }) %></div>
+        <h3>Cue-based alignment</h3>
+        <p>A cue is the timestamp inside each video that should line up. Pause on a shared word or beat, press Set, and the exact time is stored for that player.</p>
+      </article>
+      <article class="card feature-card">
+        <div class="feature-icon"><%- include('../partials/icon', { name: 'activity' }) %></div>
+        <h3>Measured drift</h3>
+        <p>The status strip shows the live spread between playheads. When it exceeds one second, the lagging player is nudged forward and the correction is reported.</p>
+      </article>
+      <article class="card feature-card">
+        <div class="feature-icon"><%- include('../partials/icon', { name: 'clock' }) %></div>
+        <h3>Session, not video, length</h3>
+        <p>A 5-minute video can run inside a 3-minute session or repeat for an hour. The countdown tracks the session you configured, independently of any video duration.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="grid-2" style="align-items:start">
+      <div>
+        <span class="section-kicker">Honest by design</span>
+        <h2>No fake views, no invented success</h2>
+        <p class="muted">SyncLoom is not a view generator, and it never claims to be. YouTube decides whether a playback counts as a view; a headless browser, a datacenter IP or an unattended session is exactly the kind of traffic its validation filters out.</p>
+        <p class="muted">The testing lab therefore reports <strong>playback verification</strong>: did the playhead advance inside a real browser? That is a useful, honest signal for your own site. It is not a statement about YouTube statistics, and the interface says so wherever the two could be confused.</p>
+        <div class="row" style="margin-top:18px">
+          <a class="btn" href="/guides/youtube-view-counting">Why views are not counted<%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="notice notice-info">
+          <%- include('../partials/icon', { name: 'info' }) %>
+          <div><strong>Public view counts are quoted, never produced.</strong> Where the page shows a view count, it is YouTube's reported number with the retrieval time attached. “Opened in this session” is a local counter and is labelled as such.</div>
+        </div>
+        <div class="notice notice-success">
+          <%- include('../partials/icon', { name: 'shield' }) %>
+          <div><strong>The testing lab is for authorised targets.</strong> You must confirm ownership or written permission, private addresses are blocked by default, concurrency is capped and every run has a time budget.</div>
+        </div>
+        <div class="notice">
+          <%- include('../partials/icon', { name: 'lock' }) %>
+          <div><strong>No account, no tracking scripts.</strong> Sessions live in your browser's local storage. Shared links store only video ids, cues and playback settings on this server.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">Start in three steps</span>
+      <h2>From links to a synchronised stage</h2>
+    </div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num"></div>
+        <div><h3>Add the videos</h3><p>Paste links, load a channel's latest uploads, or search. Shorts, live replays and standard watch links all work. The same video can appear twice.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div><h3>Mark the shared moment</h3><p>In every player, pause where the audio matches and press Set. Timestamps accept <code>12.5</code>, <code>0:12.500</code> or <code>1:02:03</code>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div><h3>Sync, then share</h3><p>Press Sync all and read the measured start lag. Choose a layout, set a session length if you want one, then create a link that restores everything.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <span class="section-kicker">Questions people ask</span>
+      <h2>Before you start</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>Is it really free, and do I need an account?</summary>
+        <div class="faq-body"><p>Yes. Every feature is available without registration, sign-in or payment. There is no metered usage, no watermark and no export limit. The project is designed to be self-hosted, so you can run it on your own machine indefinitely.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How accurate is the synchronisation?</summary>
+        <div class="faq-body"><p>Cues are stored to the millisecond and players are started in the same JavaScript tick. Real accuracy depends on the network: a player that is still buffering will start late. SyncLoom reports the slowest start instead of hiding it, and corrects drift above one second while playing.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Does the testing lab generate YouTube views?</summary>
+        <div class="faq-body"><p>No, and it will not pretend to. Automated sessions are filtered by YouTube's view validation, so a bot that shows “success” usually produces no counted view. The lab verifies playback on pages you are authorised to test and states clearly that view counting is outside its control.</p></div>
+      </details>
+    </div>
+    <div class="cta-band">
+      <div>
+        <h2>Ready to build a stage?</h2>
+        <p>No signup. Add your first video in a few seconds.</p>
+      </div>
+      <div class="row">
+        <a class="btn btn-primary" href="/multi-view">Open multi view</a>
+        <a class="btn" href="/how-it-works">How it works</a>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

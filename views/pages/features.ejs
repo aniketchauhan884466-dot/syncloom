@@ -1,0 +1,62 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Features</span></nav>
+  <h1>Features and their limits</h1>
+  <p class="lede">Everything below is implemented and working. Where an external platform sets a limit, the limit is stated rather than hidden.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="section-head">
+    <span class="section-kicker">Multi view</span>
+    <h2>The stage</h2>
+  </div>
+  <div class="grid-3">
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'link' }) %></div><h3>Three ways to add video</h3><p>Paste links or bare ids, load a channel's latest public uploads, or search YouTube and add results one by one or all at once. Shorts, live replays, <code>youtu.be</code> and embed links are normalised to an eleven-character id.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'grid' }) %></div><h3>Eleven layouts</h3><p>Auto, 1, 2, 3, 4, 5, 6, 8, 9, 12 and 16 players, each collapsing to a single column on narrow screens. The layout is part of the share payload, so a shared session opens exactly as you arranged it.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'sliders' }) %></div><h3>Per-player control</h3><p>Play, pause, mute, volume, speed (0.25×–2×), loop, cue entry and a live time readout for every panel, independent of the global dock.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'sync' }) %></div><h3>Global dock</h3><p>Play all, pause, stop, sync, restart, mute all, unmute all, remove all, test audio and test sync. Controls disable nothing silently: an empty stage tells you to add a video.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'repeat' }) %></div><h3>Looping</h3><p>Loop everything, loop a single video, or disable looping entirely. A looped video restarts at its cue, not at zero, which is what keeps a repeating comparison aligned.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'clock' }) %></div><h3>Session timer</h3><p>Set hours, minutes and seconds, then start. The countdown is independent of video duration, videos loop as needed, and the session ends by pausing every player at zero.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'share' }) %></div><h3>Share links</h3><p>One click stores the session and returns a short link. Video order, cues, volume, rate, loop flags, layout and session length all survive the round trip.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'restart' }) %></div><h3>Restore and history</h3><p>Your last stage is saved in local storage. Reload the page and a single button brings back the same videos, cues and settings.</p></article>
+    <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'terminal' }) %></div><h3>Keyboard and fullscreen</h3><p>Space, S, R, M, L, F, digits 1–9 and ? for the shortcut list. Fullscreen turns the grid into a wall of players, with the same layout rules.</p></article>
+  </div>
+
+  <div class="section" style="padding-bottom:0">
+    <div class="section-head">
+      <span class="section-kicker">Testing lab</span>
+      <h2>Three modes, one report format</h2>
+    </div>
+    <div class="grid-3">
+      <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'file' }) %></div><h3>Pageview mode</h3><p>HTTP status, document title, DOMContentLoaded and load timing, request totals, failed requests, console errors and blocked-request counts per page. Optional same-origin crawling to a bounded depth.</p></article>
+      <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'film' }) %></div><h3>Video mode</h3><p>Player detection (HTML5 or embedded), playback start attempts, measured seconds advanced, media duration, buffering observations and platform notices such as an embed refusal or a verification prompt.</p></article>
+      <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'gauge' }) %></div><h3>Stress mode</h3><p>A bounded number of requests at controlled concurrency, with per-request latency, status codes, bytes read, p50/p95/p99, throughput and error rate. Aborts cleanly on stop or timeout.</p></article>
+      <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'shield' }) %></div><h3>Validation</h3><p>Every field has a type, a range and a message. Invalid URLs, unknown modes, negative durations, out-of-range concurrency, bad timezones and conflicting crawl settings are rejected with the field named.</p></article>
+      <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'layers' }) %></div><h3>Isolation</h3><p>Each task gets a new browser context: separate cookies, cache, storage and blocked routes. Contexts are always closed in a <code>finally</code> block, and the browser is closed even when a task throws.</p></article>
+      <article class="card feature-card"><div class="feature-icon"><%- include('../partials/icon', { name: 'download' }) %></div><h3>Reports</h3><p><code>views.jsonl</code> is appended per result, <code>summary.json</code> is written atomically, and the whole directory downloads as a ZIP. Partial results survive a stop, a crash or a server restart.</p></article>
+    </div>
+  </div>
+
+  <div class="section" style="padding-bottom:0">
+    <div class="section-head">
+      <span class="section-kicker">Limits</span>
+      <h2>What this tool will not do</h2>
+      <p>These are deliberate design decisions, not missing features.</p>
+    </div>
+    <div class="prose">
+      <ul>
+        <li><strong>It does not generate views, watch time or engagement on YouTube or any other platform.</strong> It does not rotate proxies, spoof fingerprints or hide its origin. Automated playback is filtered by platform validation, and pretending otherwise would only produce false success reports.</li>
+        <li><strong>It does not bypass age gates, region locks, sign-in walls or bot checks.</strong> When a platform asks for verification, the run records <code>platform_blocked</code> and explains why.</li>
+        <li><strong>It does not test targets you are not authorised to test.</strong> You must confirm permission, and private or loopback addresses are rejected unless the operator enables them.</li>
+        <li><strong>It does not guarantee millisecond playback alignment.</strong> Network buffering is outside any browser's control. SyncLoom measures the result and reports it.</li>
+        <li><strong>It does not store your YouTube account or watch history.</strong> There is no sign-in, and no data is sent anywhere except the requests needed to play the videos you chose.</li>
+      </ul>
+      <p>If you need to know why automated views are not counted, read <a href="/guides/youtube-view-counting">the technical explanation</a>. If you want to test your own site responsibly, start with <a href="/guides/safe-load-testing">the load-testing guide</a>.</p>
+    </div>
+    <div class="cta-band">
+      <div><h2>Try both modules</h2><p>No account, no payment, no limits on normal use.</p></div>
+      <div class="row"><a class="btn btn-primary" href="/multi-view">Multi view</a><a class="btn" href="/browser-testing">Testing lab</a></div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

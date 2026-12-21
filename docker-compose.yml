@@ -1,0 +1,18 @@
+services:
+  syncloom:
+    build: .
+    image: syncloom:1.0.0
+    restart: unless-stopped
+    ports:
+      - "12000:12000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:12000}
+    volumes:
+      - syncloom-data:/app/data
+    shm_size: "1gb"
+
+volumes:
+  syncloom-data:

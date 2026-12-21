@@ -1,0 +1,43 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Cookie Policy</span></nav>
+  <h1>Cookie Policy</h1>
+  <p class="lede">SyncLoom sets no tracking cookies of its own. This page lists the browser storage it uses and the cookies that embedded players or advertising may set. Last updated: 20 December 2026.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="prose">
+    <h2>1. What SyncLoom stores in your browser</h2>
+    <table>
+      <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Lifetime</th></tr></thead>
+      <tbody>
+        <tr><td><code>syncloom-theme</code></td><td>Local storage</td><td>Remembers dark or light theme</td><td>Until cleared</td></tr>
+        <tr><td><code>syncloom:last-session</code></td><td>Local storage</td><td>Restores your last multi-view stage: video ids, cues, volume, rate, loop and layout</td><td>Until cleared</td></tr>
+      </tbody>
+    </table>
+    <p>Neither value is sent to the server unless you explicitly create a share link. Both are removed when you clear site data for this domain.</p>
+
+    <h2>2. Cookies set by embedded players</h2>
+    <p>When you add a video, your browser loads the official YouTube embedded player. YouTube may set cookies and use local storage for playback preferences, ad personalisation and abuse prevention, under Google's own policies. These cookies are set by YouTube, not by SyncLoom, and they do not appear until you actually load a player. Nothing is loaded on pages where you have not added a video.</p>
+
+    <h2>3. Advertising (disabled by default)</h2>
+    <p>Advertising is off by default. If the operator enables an ad network after approval, that network may set cookies to measure impressions and limit repetition, and may personalise ads where consent has been given. Advertising is never placed inside the player stage or on the testing dashboard. Where required by law, a consent banner must be presented before non-essential advertising cookies are set; the operator of each deployment is responsible for that configuration.</p>
+
+    <h2>4. Analytics</h2>
+    <p>This project ships with no analytics scripts. If an operator adds one, this page and the privacy policy must be updated, and consent obtained where required.</p>
+
+    <h2>5. Managing cookies</h2>
+    <ul>
+      <li>Use your browser's site-data settings to clear or block storage for this domain.</li>
+      <li>Blocking third-party cookies will not stop the multi-view from working, but may affect personalised ads or YouTube preferences.</li>
+      <li>Private or incognito windows discard all local storage when closed.</li>
+    </ul>
+
+    <h2>6. Do Not Track and Global Privacy Control</h2>
+    <p>Because no tracking scripts are loaded by default, there is nothing to opt out of. If advertising is enabled, the network's own consent and opt-out mechanisms apply.</p>
+
+    <h2>7. Contact</h2>
+    <p>Questions about storage or consent go through the <a href="/contact">contact page</a>. See also the <a href="/privacy-policy">Privacy Policy</a>.</p>
+  </div>
+</div>
+<%- include('../partials/footer') %>

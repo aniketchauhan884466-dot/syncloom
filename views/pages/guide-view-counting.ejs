@@ -1,0 +1,87 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><span>YouTube view counting</span></nav>
+  <h1>Why automated YouTube views are not counted</h1>
+  <p class="lede">A bot can report “success”, show a playing video and still produce zero counted views. This page explains the mechanics behind that gap, and what a tool should report instead of pretending.</p>
+  <p class="hint">Written by the SyncLoom maintainers. We build a multi-view player and a browser-testing lab, not a view service. Nothing here is a workaround.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="prose">
+    <h2>The symptom</h2>
+    <p>An automation script opens a YouTube watch page in a headless browser, calls play, sees the player state change to <code>PLAYING</code>, waits, and writes “success” to a report. The public view counter does not move. Re-running the script produces the same result. The script is not broken in the sense that it fails to run; it is broken in the sense that it measures the wrong thing.</p>
+    <p>“The player reported playback” and “YouTube counted a view” are two different claims. The first is observable from inside a browser. The second is decided by YouTube, using signals a page cannot see and a script should not fake.</p>
+
+    <h2>What YouTube actually counts</h2>
+    <p>YouTube's public documentation states that views are intended to reflect genuine, intentional playback by viewers, and that not every play is counted. The company does not publish the exact rule set, and it changes over time. What is publicly known is enough to explain the gap:</p>
+    <ul>
+      <li><strong>Intentional playback matters.</strong> A viewer pressing play is treated differently from a page that starts a video by itself. Playback that begins without any interaction is the first thing a validator can discount.</li>
+      <li><strong>Views are not real-time.</strong> Public counters are updated in batches and can lag by hours. A missing increment five minutes after a test proves little; a missing increment two days later is meaningful.</li>
+      <li><strong>Counts are approximate.</strong> Public numbers are rounded and sampled. Small changes are invisible at the display level even when they are recorded.</li>
+      <li><strong>Invalid traffic is filtered.</strong> YouTube states that it removes views it considers artificial, including automated and incentivised traffic. The filter runs on the platform side, after playback, not in your browser.</li>
+    </ul>
+
+    <h2>The signals that separate a viewer from a script</h2>
+    <p>The exact weighting is not public. The categories, however, are well understood from how modern abuse detection works, and each one is a place where an automated session looks different from a person:</p>
+    <table>
+      <thead><tr><th>Category</th><th>What a real viewer produces</th><th>What automation usually produces</th></tr></thead>
+      <tbody>
+        <tr><td>Interaction chain</td><td>Pointer movement, focus changes, a click on the player, pauses and seeks</td><td>A programmatic <code>play()</code>, no pointer events, identical timing every run</td></tr>
+        <tr><td>Session state</td><td>Cookies, history, a signed-in account or an established anonymous profile</td><td>A fresh context with no history, or a reused profile that never behaves like a person</td></tr>
+        <tr><td>Network origin</td><td>Consumer ISP, residential or mobile ranges</td><td>Datacenter ASN, cloud IP ranges, high request velocity from one address</td></tr>
+        <tr><td>Playback telemetry</td><td>Variable buffering, natural seeks, realistic watch duration</td><td>Perfectly linear progress, instant seeks, watch time clipped to a fixed number of seconds</td></tr>
+        <tr><td>Browser signals</td><td>A normal rendering stack with a plausible device profile</td><td>Headless flags, automation driver markers, missing codecs or DRM components</td></tr>
+        <tr><td>Behaviour across videos</td><td>Uneven attention, some videos abandoned</td><td>Every video watched for the same interval in the same order</td></tr>
+      </tbody>
+    </table>
+    <p>Fingerprint spoofing, proxy rotation and “anti-detect” browsers exist precisely to attack this list. They are also the reason platform validation keeps changing, and they are outside the scope of this project. SyncLoom does none of it.</p>
+
+    <h2>Why the browser itself gives the game away</h2>
+    <p>Modern browser automation is powerful, but it is still automation. Playwright and Puppeteer drive Chromium through the DevTools protocol, and a page can observe the consequences: <code>navigator.webdriver</code> is true, permission queries behave differently, some rendering paths are absent, and a headless build advertises itself through feature detection. YouTube also runs its own challenges. In practice, an automated session on a watch page is frequently greeted with a “Sign in to confirm you're not a bot” interstitial rather than a playable video.</p>
+    <p>When that happens, a well-built tool records it. A badly built one clicks through the page, sees an element with the word “play”, and reports success.</p>
+
+    <h2>Why the public counter lags even for real people</h2>
+    <p>View counts pass through several stages: raw playback events, validation, aggregation and display. Each stage adds delay. A video can gain thousands of validated views and show a stale number for hours. This is also why “I watched it myself and the counter did not move” is not evidence of a broken test; it is normal behaviour.</p>
+    <p>If you want to check whether your own legitimate viewing was counted, use YouTube Studio rather than the public page. Studio's analytics are closer to the validated data and show a delay window explicitly.</p>
+
+    <h2>What SyncLoom does instead</h2>
+    <p>We removed the dishonest part of the feature set and kept the useful part.</p>
+    <ul>
+      <li><strong>No view generation.</strong> There is no mode, flag or hidden option that attempts to create views, watch time, likes or engagement. There is no proxy rotation and no fingerprint spoofing.</li>
+      <li><strong>Playback verification, labelled as such.</strong> Video mode measures whether the playhead advanced inside a real browser session. That verifies your player, your embed and your page. It does not claim a view.</li>
+      <li><strong>Platform notices are reported verbatim.</strong> If YouTube asks for sign-in verification or refuses an embed, the result is <code>platform_blocked</code> with the platform's own text, not a green tick.</li>
+      <li><strong>Every result carries <code>viewCounting: "not_verifiable"</code>.</strong> The report schema makes it impossible to read a success row as “a view was counted”.</li>
+      <li><strong>The multi-view is a human interface.</strong> Sixteen embedded players that a person chooses to open and control. That is a legitimate use of the official player.</li>
+    </ul>
+
+    <h2>How to grow views legitimately</h2>
+    <p>If the real goal is reach rather than a number in a report, the levers are unglamorous and effective:</p>
+    <ol>
+      <li><strong>Improve the first thirty seconds.</strong> Retention is the strongest signal you control. Cut intros that delay the payoff.</li>
+      <li><strong>Write titles and thumbnails for one specific viewer.</strong> Vague titles lose to concrete promises. Test two thumbnails rather than ten.</li>
+      <li><strong>Publish consistently in a format that suits the platform.</strong> Shorts and long-form serve different discovery paths; use both deliberately.</li>
+      <li><strong>Use chapters and accurate descriptions.</strong> They improve search matching and watch time.</li>
+      <li><strong>Collaborate.</strong> Borrowed audiences are real audiences.</li>
+      <li><strong>Use paid promotion if you need guaranteed reach.</strong> It is transparent, it is allowed, and it does not poison your channel's traffic quality.</li>
+    </ol>
+    <p>Buying views or automating them violates YouTube's terms and risks removal of the views, the video or the channel. It also corrupts the analytics you would use to improve.</p>
+
+    <h2>How to verify your own playback, honestly</h2>
+    <ol>
+      <li>Open the video in a normal browser, signed out, and press play yourself.</li>
+      <li>Watch for well over thirty seconds without seeking away.</li>
+      <li>Wait at least 24–48 hours before comparing counts.</li>
+      <li>Check YouTube Studio analytics for validated views, not the public counter.</li>
+      <li>If you are testing an embed you built, use <a href="/browser-testing">video mode</a> to confirm the player advances, and treat that as a player test — not a view test.</li>
+    </ol>
+
+    <h2>The summary</h2>
+    <p>Automated views are not counted because the platform is designed to detect exactly that pattern, and because counting is a platform-side decision. A tool that reports success without saying which claim it verified is lying by omission. SyncLoom verifies playback, refuses to manufacture engagement, and tells you where the boundary is. That is the only honest version of this feature set.</p>
+
+    <div class="cta-band" style="margin-top:32px">
+      <div><h2>Test your player, not the platform</h2><p>Video mode reports measured playback progress on pages you own.</p></div>
+      <div class="row"><a class="btn btn-primary" href="/browser-testing">Open the testing lab</a><a class="btn" href="/multi-view">Open multi view</a></div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,85 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Privacy Policy</span></nav>
+  <h1>Privacy Policy</h1>
+  <p class="lede">What SyncLoom stores, where it is stored, how long it is kept, and how to have it removed. Last updated: 20 December 2026.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="prose">
+    <h2>1. The short version</h2>
+    <ul>
+      <li>There are no accounts, no passwords and no sign-in.</li>
+      <li>No analytics, advertising or tracking scripts run by default.</li>
+      <li>Your multi-view sessions are stored in your own browser, not on the server.</li>
+      <li>Shared links and test reports are stored on the server so that they can be opened later.</li>
+      <li>YouTube receives the requests needed to play the videos you add, under YouTube's own privacy policy.</li>
+    </ul>
+
+    <h2>2. Who is responsible</h2>
+    <p>The operator of this deployment is the data controller for information stored on this server. Contact details are on the <a href="/contact">contact page</a>. If you self-host SyncLoom, you are the controller for your instance.</p>
+
+    <h2>3. What is processed</h2>
+    <h3>3.1 Information you provide</h3>
+    <ul>
+      <li><strong>Contact messages:</strong> name, email address, topic and message text. Required so that a reply is possible.</li>
+      <li><strong>Shared sessions:</strong> video ids, their order, audio cues, volume, playback rate, loop flags, layout and session length. No name or account is attached.</li>
+      <li><strong>Test configurations:</strong> the URLs you ask the engine to test, the settings you choose and the results it produces.</li>
+    </ul>
+    <h3>3.2 Information created automatically</h3>
+    <ul>
+      <li><strong>Server logs:</strong> request method, path, status code, duration and the connecting IP address. These are kept in memory and in the process log for operational and abuse purposes.</li>
+      <li><strong>Rate-limit counters:</strong> a per-IP counter held in memory for the duration of a short time window. It is not written to disk.</li>
+      <li><strong>Contact abuse control:</strong> a salted SHA-256 hash of your IP address, truncated to 16 hex characters, stored next to the contact message.</li>
+    </ul>
+    <h3>3.3 Information stored in your browser</h3>
+    <p>Local storage keys <code>syncloom-theme</code> and <code>syncloom:last-session</code> remember your theme and your last stage. They never leave your device unless you create a share link. Clearing site data removes them.</p>
+
+    <h2>4. Why it is processed</h2>
+    <table>
+      <thead><tr><th>Purpose</th><th>Data</th><th>Legal basis (GDPR)</th></tr></thead>
+      <tbody>
+        <tr><td>Answering your message</td><td>Contact details and message</td><td>Consent, then performance of a request</td></tr>
+        <tr><td>Providing shared sessions</td><td>Session payload</td><td>Performance of the service you requested</td></tr>
+        <tr><td>Running tests you start</td><td>Configuration and results</td><td>Performance of the service you requested</td></tr>
+        <tr><td>Security and abuse prevention</td><td>IP address, rate counters, hashed IP</td><td>Legitimate interests</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5. Retention</h2>
+    <ul>
+      <li>Shared sessions: until deleted by the operator, and at most 180 days.</li>
+      <li>Test reports: 72 hours by default, configurable by the operator.</li>
+      <li>Contact messages: until answered and archived, and at most 12 months.</li>
+      <li>Server logs: rotated with the process log; typically days, not months.</li>
+      <li>Browser local storage: until you clear it.</li>
+    </ul>
+
+    <h2>6. Third parties</h2>
+    <p><strong>YouTube / Google.</strong> When you add a video, your browser loads the official YouTube embedded player. YouTube then receives your IP address, browser information and its own cookies, and applies its own <a href="https://policies.google.com/privacy" rel="nofollow noopener" target="_blank">privacy policy</a>. SyncLoom does not proxy or record that traffic.</p>
+    <p><strong>YouTube Data API (optional).</strong> If the operator configures an API key, video titles, durations and public view counts are fetched server-side from Google's API. No personal data is sent in those requests.</p>
+    <p><strong>Advertising (optional).</strong> If advertising is enabled after approval, the ad network may set cookies and collect data as described in the <a href="/cookie-policy">Cookie Policy</a>. Advertising is disabled by default.</p>
+    <p><strong>Contact webhook (optional).</strong> If the operator configures a forwarding webhook, contact messages are POSTed to that endpoint.</p>
+    <p>No data is sold, and no data is shared for cross-context behavioural advertising by default.</p>
+
+    <h2>7. Test targets</h2>
+    <p>When you run a browser test, the engine requests the URLs you specify. Those servers receive the request and the IP address of this SyncLoom instance, together with a user agent that identifies the request as a SyncLoom test. Only test sites you own or are authorised to test.</p>
+
+    <h2>8. Security</h2>
+    <p>Traffic should be served over HTTPS by your reverse proxy. The application sets a content security policy, disables framing by other origins, and validates all input. Data files are stored outside the web root. No system is perfectly secure; report a suspected issue through the contact page.</p>
+
+    <h2>9. Your rights</h2>
+    <p>Depending on where you live, you may have the right to access, correct, delete, restrict or port your personal data, and to object to processing based on legitimate interests. Because there are no accounts, most requests can only be matched using the email address you wrote from or the identifier in a share link. Send requests through the <a href="/contact">contact page</a> and they will be answered within 30 days.</p>
+    <p>You may also lodge a complaint with your local data protection authority.</p>
+
+    <h2>10. Children</h2>
+    <p>The service is not directed at children under 13, and contact details are not knowingly collected from them. If you believe a child submitted personal data, contact the operator for deletion.</p>
+
+    <h2>11. International transfers</h2>
+    <p>This instance is hosted in the region chosen by its operator. Embedding YouTube necessarily transfers data to Google, which operates globally under its own safeguards.</p>
+
+    <h2>12. Changes</h2>
+    <p>Material changes to this policy will be reflected in the “last updated” date at the top of the page. Continued use after a change means the updated policy applies.</p>
+  </div>
+</div>
+<%- include('../partials/footer') %>

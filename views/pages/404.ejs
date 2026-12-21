@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <span class="badge badge-warn">404</span>
+  <h1 style="margin-top:16px">That page does not exist</h1>
+  <p class="lede">The link may be old, mistyped, or a shared session that has expired. Nothing was broken — the address simply does not match a page.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="/multi-view">Open the multi view</a>
+    <a class="btn" href="/browser-testing">Open the testing lab</a>
+    <a class="btn btn-ghost" href="/">Back to home</a>
+  </div>
+</div>
+<div class="container" style="padding-bottom:56px">
+  <div class="grid-3">
+    <a class="card feature-card" href="/guides"><div class="feature-icon"><%- include('../partials/icon', { name: 'file' }) %></div><h3>Guides</h3><p>Sync with audio cues, understand view counting, and load-test safely.</p></a>
+    <a class="card feature-card" href="/faq"><div class="feature-icon"><%- include('../partials/icon', { name: 'info' }) %></div><h3>FAQ</h3><p>Answers about accounts, limits, sharing and the testing lab.</p></a>
+    <a class="card feature-card" href="/contact"><div class="feature-icon"><%- include('../partials/icon', { name: 'mail' }) %></div><h3>Contact</h3><p>Report a broken link or ask for help.</p></a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

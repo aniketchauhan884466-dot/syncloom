@@ -1,0 +1,252 @@
+<%- include('../partials/head') %>
+<div class="container tool-shell">
+  <div class="tool-head">
+    <div>
+      <h1>Browser Testing Lab</h1>
+      <p>Load pages, verify that a player really plays, or measure latency under controlled load. Every run produces <code>summary.json</code>, <code>views.jsonl</code> and a log you can download. Use it only on sites you own or are authorised to test.</p>
+    </div>
+    <div class="row">
+      <span class="badge badge-success"><span class="badge-dot"></span>Free · no login</span>
+      <span class="badge" id="capability-badge">Checking capabilities…</span>
+    </div>
+  </div>
+
+  <div class="dash">
+    <aside class="aside">
+      <section class="card aside-card">
+        <div class="panel-head"><h2>Run configuration</h2></div>
+        <form id="run-form" novalidate>
+          <div class="field">
+            <span class="label">Execution mode</span>
+            <div class="mode-cards" role="radiogroup" aria-label="Execution mode">
+              <label class="mode-card">
+                <input type="radio" name="mode" value="pageview" checked>
+                <span><strong>Pageview</strong><span>Load pages, record status, title, timing and failed resources.</span></span>
+              </label>
+              <label class="mode-card" id="mode-card-video">
+                <input type="radio" name="mode" value="video">
+                <span><strong>Video player</strong><span id="mode-video-note">Start playback and verify that the playhead advances.</span></span>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="mode" value="stress">
+                <span><strong>Stress test</strong><span>Measure latency and error rate under controlled concurrency.</span></span>
+              </label>
+            </div>
+            <p class="mode-help" id="mode-help"></p>
+          </div>
+
+          <div class="field" style="margin-top:12px">
+            <label class="label" for="startUrls">Start URLs <span class="faint">(one per line)</span></label>
+            <textarea class="textarea" id="startUrls" name="startUrls" rows="4" placeholder="https://example.com/&#10;https://example.com/pricing" spellcheck="false" required></textarea>
+            <div class="field-error" data-error-for="startUrls"></div>
+          </div>
+
+          <div class="settings-grid" style="margin-top:10px">
+            <div class="field" id="field-requestCount" hidden>
+              <label class="label" for="requestCount">Request volume</label>
+              <input class="input" id="requestCount" name="requestCount" type="number" min="1" max="5000" step="1" value="50">
+              <div class="field-error" data-error-for="requestCount"></div>
+            </div>
+            <div class="field">
+              <label class="label" for="maxConcurrency">Concurrency</label>
+              <input class="input" id="maxConcurrency" name="maxConcurrency" type="number" min="1" max="6" step="1" value="2">
+              <div class="field-error" data-error-for="maxConcurrency"></div>
+            </div>
+            <div class="field">
+              <label class="label" for="waitOnPage">Wait on page (s)</label>
+              <input class="input" id="waitOnPage" name="waitOnPage" type="number" min="0" max="120" step="1" value="3">
+              <div class="field-error" data-error-for="waitOnPage"></div>
+            </div>
+            <div class="field">
+              <label class="label" for="endAfterSeconds">Stop after (s)</label>
+              <input class="input" id="endAfterSeconds" name="endAfterSeconds" type="number" min="5" max="86400" step="1" value="60">
+              <div class="field-error" data-error-for="endAfterSeconds"></div>
+            </div>
+          </div>
+
+          <details class="advanced" style="margin-top:12px">
+            <summary>Advanced settings</summary>
+
+            <div class="settings-grid" style="margin-top:6px">
+              <div class="field full" id="field-enableCrawling" hidden>
+                <label class="switch"><input type="checkbox" id="enableCrawling" name="enableCrawling"><span class="switch-track"></span><span>Crawl same-origin links</span></label>
+                <p class="hint">Follows links found on each page, staying on the same origin.</p>
+                <div class="field-error" data-error-for="enableCrawling"></div>
+              </div>
+              <div class="field" id="field-crawlingLinkSelector" hidden>
+                <label class="label" for="crawlingLinkSelector">Link selector</label>
+                <input class="input" id="crawlingLinkSelector" name="crawlingLinkSelector" value="a[href]">
+                <div class="field-error" data-error-for="crawlingLinkSelector"></div>
+              </div>
+              <div class="field" id="field-maxCrawlHops" hidden>
+                <label class="label" for="maxCrawlHops">Maximum depth</label>
+                <input class="input" id="maxCrawlHops" name="maxCrawlHops" type="number" min="0" max="5" step="1" value="1">
+                <div class="field-error" data-error-for="maxCrawlHops"></div>
+              </div>
+              <div class="field">
+                <label class="label" for="timeBudgetSeconds">Time budget (s)</label>
+                <input class="input" id="timeBudgetSeconds" name="timeBudgetSeconds" type="number" min="10" max="86400" step="1" value="300">
+                <div class="field-error" data-error-for="timeBudgetSeconds"></div>
+              </div>
+              <div class="field">
+                <label class="label" for="reserveSeconds">Shutdown reserve (s)</label>
+                <input class="input" id="reserveSeconds" name="reserveSeconds" type="number" min="0" max="3600" step="1" value="10">
+                <div class="field-error" data-error-for="reserveSeconds"></div>
+              </div>
+              <div class="field">
+                <label class="label" for="navigationTimeout">Navigation timeout (ms)</label>
+                <input class="input" id="navigationTimeout" name="navigationTimeout" type="number" min="1000" max="120000" step="500" value="30000">
+                <div class="field-error" data-error-for="navigationTimeout"></div>
+              </div>
+              <div class="field" id="field-playerTimeout">
+                <label class="label" for="playerTimeout">Player timeout (ms)</label>
+                <input class="input" id="playerTimeout" name="playerTimeout" type="number" min="1000" max="300000" step="500" value="15000">
+                <div class="field-error" data-error-for="playerTimeout"></div>
+              </div>
+              <div class="field">
+                <label class="label" for="locale">Locale</label>
+                <input class="input" id="locale" name="locale" value="en-US">
+                <div class="field-error" data-error-for="locale"></div>
+              </div>
+              <div class="field">
+                <label class="label" for="timezone">Timezone</label>
+                <input class="input" id="timezone" name="timezone" value="UTC">
+                <div class="field-error" data-error-for="timezone"></div>
+              </div>
+              <div class="field full">
+                <label class="label" for="blockUrlPatterns">Blocked URL patterns <span class="faint">(one wildcard per line)</span></label>
+                <textarea class="textarea" id="blockUrlPatterns" name="blockUrlPatterns" rows="2" placeholder="*analytics*&#10;*doubleclick*" spellcheck="false"></textarea>
+                <div class="field-error" data-error-for="blockUrlPatterns"></div>
+              </div>
+              <div class="field full">
+                <span class="label">Blocked resource types</span>
+                <div class="pill-row" id="resource-types">
+                  <% ['image','media','font','stylesheet','script','xhr','fetch','websocket','manifest','texttrack','eventsource','other'].forEach((type) => { %>
+                  <label class="checkbox"><input type="checkbox" name="blockResourceTypes" value="<%= type %>"> <%= type %></label>
+                  <% }); %>
+                </div>
+                <div class="field-error" data-error-for="blockResourceTypes"></div>
+              </div>
+              <div class="field full">
+                <label class="switch"><input type="checkbox" id="headed" name="headed"><span class="switch-track"></span><span>Visible browser window (needs a graphical session)</span></label>
+                <div class="field-error" data-error-for="headed"></div>
+              </div>
+            </div>
+          </details>
+
+          <div class="field" style="margin-top:14px">
+            <label class="checkbox"><input type="checkbox" id="authorised" name="authorised"><span>I own these sites or have written permission to test them, and I understand that load testing can affect availability.</span></label>
+            <div class="field-error" data-error-for="authorised"></div>
+          </div>
+
+          <div class="notice notice-danger" id="form-error" hidden></div>
+          <ul class="warn-list" id="form-warnings"></ul>
+
+          <div class="row" style="margin-top:14px">
+            <button class="btn btn-primary" type="submit" id="start-btn"><%- include('../partials/icon', { name: 'play' }) %>Start run</button>
+            <button class="btn" type="reset" id="reset-btn">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card aside-card">
+        <div class="panel-head"><h2>Safety rails</h2></div>
+        <div class="stack-sm">
+          <div class="notice"><%- include('../partials/icon', { name: 'shield' }) %><div><strong>Authorised use only.</strong> The engine does not spoof fingerprints, rotate proxies or hide its origin. Requests identify themselves as a SyncLoom load test.</div></div>
+          <div class="notice"><%- include('../partials/icon', { name: 'alert' }) %><div><strong>Third-party platforms are refused.</strong> Runs against YouTube, TikTok, Instagram, Twitch and similar hosts are rejected. Their terms forbid automated traffic, and their view counters are validated on the platform side — a green row here could never prove a counted view. Test your own site; use <a href="/multi-view">Multi View</a> to watch several videos.</div></div>
+          <div class="notice"><%- include('../partials/icon', { name: 'info' }) %><div><strong>What a green row means.</strong> For video mode: the playhead advanced inside a real browser. It never means a public view was counted. Every result stores <code>viewCounting: "not_verifiable"</code> and the playhead samples it was based on.</div></div>
+          <div class="notice" id="private-notice"><%- include('../partials/icon', { name: 'lock' }) %><div>Private, loopback and link-local targets are blocked by default.</div></div>
+          <div class="notice"><%- include('../partials/icon', { name: 'gauge' }) %><div><strong>Hard limits.</strong> Concurrency is capped, every run has a time budget, and new work stops before the budget is exhausted so browsers can close cleanly.</div></div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="studio">
+      <section class="card card-pad" id="live-panel" aria-live="polite">
+        <div class="panel-head">
+          <div>
+            <h2 style="display:flex;align-items:center;gap:8px">Live execution <span class="badge" id="run-status">idle</span></h2>
+            <p class="hint" id="run-subtitle">Start a run to stream status here. Nothing is simulated: every number comes from the engine.</p>
+          </div>
+          <div class="row" id="run-actions" hidden>
+            <button class="btn btn-sm" type="button" id="stop-btn"><%- include('../partials/icon', { name: 'stop' }) %>Stop</button>
+            <button class="btn btn-sm btn-danger" type="button" id="force-btn" title="Close browser contexts immediately">Force stop</button>
+            <a class="btn btn-sm" id="download-zip" href="#" hidden><%- include('../partials/icon', { name: 'download' }) %>Report ZIP</a>
+            <a class="btn btn-sm" id="download-json" href="#" hidden><%- include('../partials/icon', { name: 'file' }) %>summary.json</a>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-label">Mode</div><div class="metric-value sm" id="m-mode">—</div></div>
+          <div class="metric"><div class="metric-label">Elapsed</div><div class="metric-value" id="m-elapsed">0s</div></div>
+          <div class="metric"><div class="metric-label">Remaining</div><div class="metric-value" id="m-remaining">—</div></div>
+          <div class="metric"><div class="metric-label">Attempted</div><div class="metric-value" id="m-attempted">0</div></div>
+          <div class="metric"><div class="metric-label">Succeeded</div><div class="metric-value" id="m-success">0</div></div>
+          <div class="metric"><div class="metric-label">Failed</div><div class="metric-value" id="m-failed">0</div></div>
+          <div class="metric"><div class="metric-label">Skipped</div><div class="metric-value" id="m-skipped">0</div></div>
+          <div class="metric"><div class="metric-label">Concurrency</div><div class="metric-value" id="m-concurrency">0</div></div>
+          <div class="metric"><div class="metric-label">Success rate</div><div class="metric-value" id="m-rate">—</div></div>
+          <div class="metric"><div class="metric-label">Server RSS</div><div class="metric-value" id="m-memory">—</div></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="row-between" style="font-size:.76rem;color:var(--text-faint);margin-bottom:4px">
+            <span id="progress-label">No active run</span>
+            <span id="progress-value"></span>
+          </div>
+          <div class="progress" id="progress"><i></i></div>
+        </div>
+
+        <div class="summary-grid" style="margin-top:12px">
+          <div><div class="metric-label">Current URL</div><div class="metric-value sm" id="m-url">—</div></div>
+          <div><div class="metric-label">Current task</div><div class="metric-value sm" id="m-task">—</div></div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="row-between" style="margin-bottom:6px">
+            <span class="label">Engine log</span>
+            <div class="row" style="gap:4px">
+              <button class="btn btn-sm btn-ghost" type="button" id="copy-log-btn">Copy log</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="clear-log-btn">Clear view</button>
+            </div>
+          </div>
+          <div class="log-console" id="log-console" role="log" aria-live="polite" aria-relevant="additions"></div>
+        </div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="panel-head">
+          <h2>Results <span class="badge" id="result-count">0</span></h2>
+          <span class="hint" id="result-hint">Each row is one attempted test.</span>
+        </div>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Status</th>
+                <th>URL</th>
+                <th>Detail</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody id="results-body">
+              <tr><td colspan="5" class="faint">No results yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card card-pad">
+        <div class="panel-head">
+          <h2>Recent runs</h2>
+          <button class="btn btn-sm" type="button" id="refresh-runs-btn">Refresh</button>
+        </div>
+        <div class="run-list" id="run-list">
+          <p class="hint">No runs recorded yet. Completed runs stay downloadable until the retention window expires.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

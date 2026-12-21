@@ -1,0 +1,7 @@
+node_modules/
+data/
+.env
+*.log
+.DS_Store
+syncloom-*.zip
+.agent_tmp/

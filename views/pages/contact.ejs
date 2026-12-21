@@ -1,0 +1,83 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
+  <h1>Contact</h1>
+  <p class="lede">Bug reports, feature requests, privacy questions and legal notices all arrive in the same inbox. Messages are stored on this server; if a forwarding webhook is configured, they are forwarded as well.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="grid-2" style="align-items:start;gap:24px">
+    <section class="card card-pad">
+      <h2 style="margin-top:0">Send a message</h2>
+      <form id="contact-form" novalidate>
+        <div class="settings-grid">
+          <div class="field">
+            <label class="label" for="contact-name">Your name</label>
+            <input class="input" id="contact-name" name="name" autocomplete="name" maxlength="80" required>
+            <div class="field-error" data-error-for="name"></div>
+          </div>
+          <div class="field">
+            <label class="label" for="contact-email">Email</label>
+            <input class="input" id="contact-email" name="email" type="email" autocomplete="email" maxlength="160" required>
+            <div class="field-error" data-error-for="email"></div>
+          </div>
+          <div class="field full">
+            <label class="label" for="contact-topic">Topic</label>
+            <select class="select" id="contact-topic" name="topic">
+              <option value="bug">Bug report</option>
+              <option value="feature">Feature request</option>
+              <option value="sync">Synchronisation problem</option>
+              <option value="testing">Browser testing lab</option>
+              <option value="privacy">Privacy request</option>
+              <option value="legal">Legal notice</option>
+              <option value="other">Something else</option>
+            </select>
+            <div class="field-error" data-error-for="topic"></div>
+          </div>
+          <div class="field full">
+            <label class="label" for="contact-message">Message</label>
+            <textarea class="textarea" id="contact-message" name="message" rows="7" maxlength="4000" placeholder="What happened, what you expected, and which browser you used." required></textarea>
+            <div class="field-error" data-error-for="message"></div>
+            <p class="hint"><span id="message-count">0</span> / 4000 characters</p>
+          </div>
+          <div class="field full" aria-hidden="true" style="position:absolute;left:-9999px">
+            <label class="label" for="contact-website">Website</label>
+            <input class="input" id="contact-website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="field full">
+            <label class="checkbox"><input type="checkbox" id="contact-consent" name="consent"><span>I agree that this message and my email address may be stored so the request can be answered.</span></label>
+            <div class="field-error" data-error-for="consent"></div>
+          </div>
+        </div>
+        <div class="notice notice-danger" id="contact-error" hidden></div>
+        <div class="notice notice-success" id="contact-success" hidden></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn btn-primary" type="submit" id="contact-submit"><%- include('../partials/icon', { name: 'mail' }) %>Send message</button>
+          <span class="hint">No account needed. We reply to the address you provide.</span>
+        </div>
+      </form>
+    </section>
+
+    <aside class="stack">
+      <div class="card card-pad">
+        <h3 style="margin-top:0">Direct email</h3>
+        <p class="muted" style="font-size:.88rem">Prefer email? Write to <a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a>. Replace this address in <code>.env</code> when you deploy your own instance.</p>
+      </div>
+      <div class="card card-pad">
+        <h3 style="margin-top:0">What happens to your message</h3>
+        <ul class="prose" style="padding-left:1.1em;font-size:.86rem">
+          <li>It is written to a daily JSONL file in the server's data directory.</li>
+          <li>Your IP is stored only as a salted hash, used for abuse control.</li>
+          <li>If <code>CONTACT_WEBHOOK_URL</code> is set, the message is also POSTed there.</li>
+          <li>Messages are kept until they are answered and archived, or 12 months at most.</li>
+        </ul>
+        <p class="hint">See the <a href="/privacy-policy">Privacy Policy</a> for the full description and your rights.</p>
+      </div>
+      <div class="notice notice-info">
+        <%- include('../partials/icon', { name: 'info' }) %>
+        <div><strong>Before reporting a sync problem,</strong> include the share link of the session. It contains the video ids and cues, which makes the issue reproducible.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+<%- include('../partials/footer') %>

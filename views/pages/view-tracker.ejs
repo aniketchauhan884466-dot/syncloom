@@ -1,0 +1,102 @@
+<%- include('../partials/head') %>
+<div class="container tool-shell">
+  <div class="tool-head">
+    <div>
+      <h1>YouTube View Tracker</h1>
+      <p>Record the public view counter of your own videos and see what actually changed between snapshots. The numbers come from YouTube and are stored on your own server, so you can point at them when a report claims something moved.</p>
+    </div>
+    <div class="row">
+      <span class="badge badge-success"><span class="badge-dot"></span>Free · no login</span>
+      <span class="badge" id="tracker-source">Read-only</span>
+    </div>
+  </div>
+
+  <div class="notice notice-info" style="margin-bottom:16px">
+    <p><strong>This tool reads, it never writes.</strong> It takes a snapshot of the public counter YouTube shows, keeps it on your server, and calculates the difference. It does not play, refresh, embed or promote anything, and it cannot make a view count go up. If a counter does not move, this tool shows you that plainly.</p>
+  </div>
+
+  <div class="tool-layout">
+    <aside class="aside">
+      <section class="card aside-card">
+        <div class="panel-head"><h2>Add videos</h2></div>
+        <form id="track-form" novalidate>
+          <div class="field">
+            <label class="label" for="track-input">YouTube links or ids</label>
+            <textarea class="textarea" id="track-input" rows="4" spellcheck="false" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ&#10;https://youtu.be/aqz-KE-bpKQ" required></textarea>
+            <p class="hint">One per line, up to 10 at a time. Use your own videos so the numbers mean something to you.</p>
+          </div>
+          <button class="btn btn-primary" type="submit" id="track-submit"><%- include('../partials/icon', { name: 'plus' }) %>Track videos</button>
+        </form>
+        <div class="divider"></div>
+        <label class="label" for="snapshot-interval">Automatic snapshots</label>
+        <div class="row">
+          <select class="select" id="snapshot-interval">
+            <option value="0">Off</option>
+            <option value="60">Every minute</option>
+            <option value="300">Every 5 minutes</option>
+            <option value="900">Every 15 minutes</option>
+          </select>
+        </div>
+        <p class="hint">Runs while this tab stays open. Each snapshot is one request per tracked video.</p>
+        <div class="divider"></div>
+        <p class="hint" id="tracker-mode">Source: checking…</p>
+      </section>
+    </aside>
+
+    <div class="tool-main">
+      <section class="card card-pad">
+        <div class="panel-head">
+          <h2>Tracked videos</h2>
+          <div class="row">
+            <button class="btn btn-sm" type="button" id="snapshot-all"><%- include('../partials/icon', { name: 'sync' }) %>Take snapshot</button>
+          </div>
+        </div>
+        <p class="hint" id="tracker-status" role="status" aria-live="polite">Loading tracked videos…</p>
+        <div id="tracker-empty" class="empty-state" hidden>
+          <div class="empty-icon"><%- include('../partials/icon', { name: 'chart' }) %></div>
+          <h3>No videos tracked yet</h3>
+          <p>Add a link to your own video. The first snapshot is taken immediately, and later snapshots show the change.</p>
+        </div>
+        <div class="table-wrap" id="tracker-table-wrap" hidden>
+          <table class="table" id="tracker-table">
+            <thead>
+              <tr>
+                <th scope="col">Video</th>
+                <th scope="col">Public views</th>
+                <th scope="col">Since added</th>
+                <th scope="col">Since last</th>
+                <th scope="col">Trend</th>
+                <th scope="col">Last checked</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="tracker-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card card-pad" style="margin-top:18px">
+        <div class="panel-head"><h2>What this measures, and what it does not</h2></div>
+        <div class="prose">
+          <p>YouTube counts a view on its own servers, using signals a browser automation script cannot honestly reproduce. Automated playback is frequently discarded, which is why so many "view bot" dashboards report success while the counter stays flat. This tool exists so you can check the counter yourself instead of trusting such a dashboard.</p>
+          <ul>
+            <li><strong>Reads:</strong> the public view count YouTube renders for a video, at the moment you press snapshot.</li>
+            <li><strong>Stores:</strong> a timestamp and the number, in <code>data/view-tracker/</code> on this server. Nothing leaves it.</li>
+            <li><strong>Calculates:</strong> the change since the video was added and since the previous snapshot.</li>
+            <li><strong>Does not:</strong> generate views, rotate proxies, spoof fingerprints, or interact with YouTube on your behalf.</li>
+          </ul>
+          <p>Counts also move on their own because real people watch. A change is evidence that something happened, not proof that a particular session caused it. Treat it as a measurement, not a verdict.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="section" style="margin-top:36px">
+    <div class="prose">
+      <h2>Why a tracker and not a view bot</h2>
+      <p>Generating views for a video you do not own, or faking engagement on your own, breaks the YouTube Terms of Service and can end in removed videos, terminated channels or a suspended hosting account. It also tends not to work: YouTube's validation is server-side, so the automated plays are usually filtered out after the fact. The reliable way to know whether views are growing is to read the counter and record it. That is all this page does.</p>
+      <p>If your goal is to test whether a player on <em>your own website</em> actually starts and plays, use the <a href="/browser-testing">Browser Testing Lab</a> in video mode. It verifies the playhead advanced and reports the measured duration, which is a fact about your page rather than a claim about YouTube.</p>
+    </div>
+  </section>
+</div>
+<%- include('../partials/footer') %>

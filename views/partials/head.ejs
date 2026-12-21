@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= page.title %></title>
+  <meta name="description" content="<%= page.description %>">
+  <link rel="canonical" href="<%= canonical %>">
+  <meta name="robots" content="<%= page.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1' %>">
+  <meta name="author" content="<%= site.name %>">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="theme-color" content="#e9ecf1" media="(prefers-color-scheme: light)">
+
+  <meta property="og:type" content="<%= page.path.startsWith('/guides/') ? 'article' : 'website' %>">
+  <meta property="og:site_name" content="<%= site.name %>">
+  <meta property="og:title" content="<%= page.title %>">
+  <meta property="og:description" content="<%= page.description %>">
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:image" content="<%= site.baseUrl %>/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= page.title %>">
+  <meta name="twitter:description" content="<%= page.description %>">
+  <meta name="twitter:image" content="<%= site.baseUrl %>/img/og.png">
+
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme-init.js"></script>
+  <% jsonLd.forEach((block) => { %>
+  <script type="application/ld+json" nonce="<%= nonce %>"><%- JSON.stringify(block) %></script>
+  <% }); %>
+  <% if (site.adsense.enabled && site.adsense.client) { %>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<%= site.adsense.client %>" crossorigin="anonymous"></script>
+  <% } %>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/" aria-label="<%= site.name %> home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h6M4 16h6M14 5v14M20 9v6"/></svg>
+        </span>
+        <span><%= site.name %><small>Multi-view studio</small></span>
+      </a>
+      <nav class="nav" id="primary-nav" aria-label="Primary navigation">
+        <% navLinks.forEach((link) => { %>
+        <a href="<%= link.path %>"<%= page.navKey === link.key || page.path === link.path ? ' aria-current="page"' : '' %>><%= link.label %></a>
+        <% }); %>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch between dark and light theme" data-tip="Theme">
+          <span class="icon-moon"><%- include('icon', { name: 'moon' }) %></span>
+          <span class="icon-sun"><%- include('icon', { name: 'sun' }) %></span>
+        </button>
+        <a class="btn btn-primary btn-sm" href="/multi-view"><span class="btn-label">Open Multi View</span><%- include('icon', { name: 'arrow-right' }) %></a>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+          <%- include('icon', { name: 'menu' }) %>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main">

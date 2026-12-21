@@ -1,0 +1,42 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Guides</span></nav>
+  <h1>Guides</h1>
+  <p class="lede">Practical, specific write-ups for the two things people actually do with SyncLoom: comparing video frame by frame, and testing a site without breaking it.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="grid-3">
+    <article class="card feature-card">
+      <div class="feature-icon"><%- include('../partials/icon', { name: 'headphones' }) %></div>
+      <h3>Sync multiple videos with audio cues</h3>
+      <p>A repeatable method for reaction videos, covers, dance footage and multi-camera edits. Includes how to choose a cue, how to verify it and what to do when one player buffers.</p>
+      <a class="btn btn-sm" href="/guides/sync-audio-cues" style="margin-top:auto">Read the guide<%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+    </article>
+    <article class="card feature-card">
+      <div class="feature-icon"><%- include('../partials/icon', { name: 'eye' }) %></div>
+      <h3>Why automated YouTube views are not counted</h3>
+      <p>The technical reason a bot can report “success” while the public counter never moves, what YouTube's validation actually looks at, and how to report playback verification honestly.</p>
+      <a class="btn btn-sm" href="/guides/youtube-view-counting" style="margin-top:auto">Read the analysis<%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+    </article>
+    <article class="card feature-card">
+      <div class="feature-icon"><%- include('../partials/icon', { name: 'gauge' }) %></div>
+      <h3>Load-test your own website safely</h3>
+      <p>How to pick a request volume and concurrency that produce useful numbers without taking the site down, and how to read p95 latency and error rate together.</p>
+      <a class="btn btn-sm" href="/guides/safe-load-testing" style="margin-top:auto">Read the guide<%- include('../partials/icon', { name: 'arrow-right' }) %></a>
+    </article>
+  </div>
+
+  <div class="section" style="padding-bottom:0">
+    <div class="section-head"><h2>What each guide covers</h2></div>
+    <div class="prose">
+      <h3>Sync with audio cues</h3>
+      <p>You will learn how to find a moment that exists in every video, how to capture it to the millisecond, and how to prove the alignment held. The guide also explains the difference between a cue and a start offset, which is the single most common source of confusion.</p>
+      <h3>YouTube view counting</h3>
+      <p>This is the honest answer to a question the internet usually answers with a sales page. It walks through the signals involved in view validation, why headless browsers and datacenter networks fail, why counts update late, and what a responsible tool should report instead.</p>
+      <h3>Safe load testing</h3>
+      <p>A short methodology: start small, watch the error rate before the latency, stop when the error rate climbs, and never test a host you do not control. It includes the exact settings SyncLoom expects and what each result field means.</p>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

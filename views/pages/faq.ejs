@@ -1,0 +1,55 @@
+<%
+const faqs = [
+  { q: 'Is SyncLoom free?', a: 'Yes. Every feature is available without payment, registration or sign-in. The project can be self-hosted, so there is no metered usage and no paid tier.' },
+  { q: 'Do I need a Google or YouTube account?', a: 'No. You paste public video links and the official embedded player handles playback. SyncLoom never asks for Google credentials and never accesses your watch history.' },
+  { q: 'How many videos can I add?', a: 'Up to 16 players on one stage. The limit exists because every player is a real iframe with its own decoder and network budget; beyond that, ordinary laptops struggle and the platform may throttle playback.' },
+  { q: 'Which URL formats are supported?', a: 'Standard watch URLs, youtu.be short links, Shorts, live, embed and /v/ links, plus bare 11-character video ids. A ?t= timestamp in a link is imported as that video\'s audio cue.' },
+  { q: 'How accurate is synchronisation?', a: 'Cues are stored to the millisecond and players are started in the same JavaScript tick. Actual alignment depends on buffering. The interface reports the slowest start and the live spread between playheads, and corrects drift above one second while playing.' },
+  { q: 'What is an audio cue, exactly?', a: 'A timestamp inside a single video that corresponds to a moment shared by all the videos. Two videos with cues at 12.4 s and 5.05 s are aligned when their progress — playhead minus cue — is equal.' },
+  { q: 'Can I loop a video or the whole stage?', a: 'Yes. Each player has its own loop toggle, and the playback settings include a global loop. A looped video restarts at its cue rather than at zero, which keeps a repeated comparison aligned.' },
+  { q: 'How is session length different from video length?', a: 'Video length belongs to the video. Session length is how long you want the stage to run. A 5-minute video can play inside a 3-minute session, and a 40-second clip can repeat inside a 10-minute session. The countdown tracks the session you configured.' },
+  { q: 'Do share links require an account?', a: 'No. Creating a link stores a small validated session document on the server and returns a short URL. Anyone who opens it gets the same videos, order, cues, volumes, rates, loop flags, layout and session length.' },
+  { q: 'Does the testing lab generate YouTube views?', a: 'No. It does not create views, watch time or engagement, and it does not spoof fingerprints or rotate proxies. Video mode verifies that the playhead advanced in a real browser; it reports view counting as not verifiable. See the guide on YouTube view counting for the technical explanation.' },
+  { q: 'What does "playback verified" mean in a report?', a: 'It means the media element\'s currentTime advanced by at least one second while the player was unpaused, inside an isolated browser context. It is evidence that the player works, not evidence that a platform counted a view.' },
+  { q: 'Can I test a local development site?', a: 'Only if the server operator enables it with ALLOW_PRIVATE_TARGETS=1. By default, private, loopback and link-local addresses are rejected to prevent the engine from being used to probe internal networks.' },
+  { q: 'Where are my sessions and reports stored?', a: 'Multi-view sessions are saved in your browser\'s local storage. Shared links and test reports are stored on the SyncLoom server under the data directory. Report retention defaults to 72 hours and can be configured.' },
+  { q: 'Do you use cookies or tracking scripts?', a: 'No analytics or advertising scripts run by default. The site uses local storage for your theme and last session. Embedded YouTube players set their own cookies under YouTube\'s policies, as they do on any site that embeds them.' },
+  { q: 'Will the site show ads?', a: 'Advertising can be enabled by the operator after an ad network approves the site. It is disabled by default and never placed inside the player stage or on the testing dashboard, where it would interfere with the tools.' },
+  { q: 'Can I self-host SyncLoom?', a: 'Yes. The project ships with a README, an environment example and a full test suite. You need Node.js 20+ and a Chromium binary for the testing lab. No database is required; results are written as files.' }
+];
+%>
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>FAQ</span></nav>
+  <h1>Frequently asked questions</h1>
+  <p class="lede">Straight answers about the player, the testing lab, privacy and limits. If something is missing, <a href="/contact">send a message</a>.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="faq-list">
+    <% faqs.forEach((item, index) => { %>
+    <details class="faq-item"<%= index < 2 ? ' open' : '' %>>
+      <summary><%= item.q %></summary>
+      <div class="faq-body"><p><%= item.a %></p></div>
+    </details>
+    <% }); %>
+  </div>
+
+  <div class="cta-band">
+    <div><h2>Still have a question?</h2><p>Bug reports and feature requests are welcome.</p></div>
+    <div class="row"><a class="btn btn-primary" href="/contact">Contact us</a><a class="btn" href="/how-it-works">How it works</a></div>
+  </div>
+</div>
+
+<script type="application/ld+json" nonce="<%= nonce %>">
+<%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+}) %>
+</script>
+<%- include('../partials/footer') %>

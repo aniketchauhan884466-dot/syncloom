@@ -1,0 +1,58 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>About</span></nav>
+  <h1>About SyncLoom</h1>
+  <p class="lede">An independent, free studio for synchronised multi-view playback — and for testing a website without inventing results.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="grid-2" style="align-items:start;gap:28px">
+    <div class="prose">
+      <h2>Why this exists</h2>
+      <p>Multi-view tools have existed for years, and most of them stop at “put two iframes side by side”. The interesting problem is not layout; it is alignment. Reaction videos, covers, dance comparisons and multi-camera edits all depend on a shared moment, and a player that starts half a second late ruins the comparison.</p>
+      <p>SyncLoom was built around that problem. Cues are explicit, synchronisation is measured, drift is displayed and corrected, and the interface tells you when a player is late instead of hiding it.</p>
+      <p>The second module came from the same frustration in the opposite direction. Tools that automate browser activity often report success for things they never verified. A page that loads is not a page that works; a player that reports PLAYING is not a counted view. The testing lab was written to make those distinctions visible in the report itself.</p>
+
+      <h2>Principles</h2>
+      <ul>
+        <li><strong>Measure, then report.</strong> Every number in the interface comes from an observation: a playhead reading, an HTTP status, a latency sample. Nothing is simulated to look good.</li>
+        <li><strong>Refuse the dishonest feature.</strong> No view generation, no engagement farming, no fingerprint spoofing, no proxy rotation. Those features would work against the platforms the tool depends on.</li>
+        <li><strong>Be free and self-hostable.</strong> No account, no paywall, no telemetry. The source is complete and runs on a single Node.js process.</li>
+        <li><strong>Respect the platform.</strong> Playback goes through the official YouTube player. Errors and restrictions are surfaced with YouTube's own wording.</li>
+        <li><strong>Keep the interface quiet.</strong> A dark, high-contrast stage, controls where you expect them, and no decorative elements competing with video.</li>
+      </ul>
+
+      <h2>What is inside</h2>
+      <p>The server is Node.js with Express and server-rendered EJS templates, so every page is crawlable and fast. The player layer is plain ES modules around the YouTube IFrame API. The testing engine uses Playwright with an isolated browser context per test and writes JSONL and JSON reports to disk. There is no database and no build step.</p>
+      <p>All tests in the repository are runnable with <code>npm test</code>. They cover URL parsing, timestamp parsing, session validation, configuration validation, the share API and the report writer.</p>
+    </div>
+
+    <div class="stack">
+      <div class="card card-pad">
+        <h3 style="margin-top:0">At a glance</h3>
+        <div class="stack-sm">
+          <div class="kv"><span>Price</span><span>Free</span></div>
+          <div class="kv"><span>Account required</span><span>No</span></div>
+          <div class="kv"><span>Players per stage</span><span>16</span></div>
+          <div class="kv"><span>Testing modes</span><span>3</span></div>
+          <div class="kv"><span>Report formats</span><span>JSON, JSONL, ZIP</span></div>
+          <div class="kv"><span>Database</span><span>None</span></div>
+          <div class="kv"><span>License</span><span>MIT</span></div>
+        </div>
+      </div>
+      <div class="notice notice-info">
+        <%- include('../partials/icon', { name: 'info' }) %>
+        <div><strong>Not affiliated with YouTube or Google.</strong> SyncLoom is an independent project. YouTube is a trademark of Google LLC. Video playback is provided by the official embedded player.</div>
+      </div>
+      <div class="notice">
+        <%- include('../partials/icon', { name: 'heart' }) %>
+        <div><strong>How it is funded.</strong> The project is free to run. If the operator enables advertising, ads appear only on informational pages, never inside the player stage or the testing dashboard. There is no paid tier and no data sale.</div>
+      </div>
+      <div class="notice notice-warn">
+        <%- include('../partials/icon', { name: 'alert' }) %>
+        <div><strong>Testing is for authorised targets only.</strong> The lab requires an ownership confirmation and blocks private addresses by default. Using it against infrastructure you do not control is a breach of the terms.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

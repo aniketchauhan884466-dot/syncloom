@@ -1,0 +1,83 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><span>Sync with audio cues</span></nav>
+  <h1>How to sync multiple YouTube videos with audio cues</h1>
+  <p class="lede">A repeatable method for lining up reaction videos, covers, dance footage and multi-camera edits — and for proving the alignment held.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="prose">
+    <h2>What a cue is, and what it is not</h2>
+    <p>A cue is the timestamp inside a video that corresponds to a shared moment. It is not a start offset in the session, and it is not a delay between videos. If two videos both contain the same hand clap, the cue for video A might be <code>0:12.400</code> and for video B <code>0:05.050</code>. Pressing Sync all puts both playheads on those timestamps and starts them together, so from that point on their progress is equal.</p>
+    <p>This distinction matters because “offset” tools ask you to guess a number. Cue-based tools ask you to find a moment, which you can verify by ear.</p>
+
+    <h2>Step 1 — add the videos</h2>
+    <p>Open <a href="/multi-view">the multi view</a> and use whichever source is fastest:</p>
+    <ul>
+      <li><strong>Links</strong> for a handful of known videos. One per line; Shorts, <code>youtu.be</code> and embed URLs are accepted.</li>
+      <li><strong>Channel</strong> to pull a channel's latest fifteen public uploads, useful for episodic series where each participant publishes on their own channel.</li>
+      <li><strong>Search</strong> when you only know the title.</li>
+    </ul>
+    <p>Order does not matter yet. You can drag the handles in the queue to rearrange the grid later, and the order is saved in share links.</p>
+
+    <h2>Step 2 — find a moment that exists in every video</h2>
+    <p>Good cues are short, unambiguous and audible:</p>
+    <ul>
+      <li>the first word of a sentence after a countdown</li>
+      <li>a clap, a door slam, a drum hit</li>
+      <li>a count-in (“three, two, one”)</li>
+      <li>the exact frame where a title card disappears</li>
+    </ul>
+    <p>Avoid cues at the very start of a video. Players often begin a fraction late while they buffer, and a cue at zero gives the alignment nowhere to settle. Ten seconds in is usually safer than one second in.</p>
+
+    <h2>Step 3 — capture each cue</h2>
+    <ol>
+      <li>Play the first video and pause a fraction before the moment.</li>
+      <li>Use the player's own scrubber to land on it as precisely as you can.</li>
+      <li>Press <strong>Set</strong> in that panel. The field fills with the current playhead, to the millisecond.</li>
+      <li>Repeat for every other video. You can type a value directly (<code>12.4</code>, <code>0:12.400</code>, <code>1:02:03</code>) if you know it.</li>
+      <li>Use <strong>Test</strong> on a panel to hear that video alone from its cue for four seconds. This is how you check that the moment you picked is actually the same moment.</li>
+    </ol>
+
+    <h2>Step 4 — sync and read the result</h2>
+    <p>Press <strong>Sync all</strong>. Every player pauses, seeks to its cue, waits until it is within 0.6&nbsp;s of that position, and then all players are started in the same tick. The status strip then reports something like:</p>
+    <blockquote><p>Synced 3/3 players · slowest start +0.42s</p></blockquote>
+    <p>That number is the honest measure. A slow start means a player was still buffering when playback was requested. It is not a bug in the cue; it is the network. Run it again once the players have buffered, and it will usually drop.</p>
+
+    <h2>Step 5 — keep them together</h2>
+    <p>While playing, the status strip shows the live spread between playheads. With drift correction enabled, a spread above one second triggers a forward seek on the lagging player, announced in the status line. Corrections are limited to one every four seconds, because constant seeking is worse than a small offset.</p>
+    <p>Use <strong>Test sync</strong> for a measurement rather than an impression: it starts the players, waits 2.5 seconds, then reports the maximum spread across the players that are actually playing.</p>
+
+    <h2>Worked example</h2>
+    <table>
+      <thead><tr><th>Video</th><th>Cue</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Original scene</td><td>0:12.400</td><td>First line of dialogue</td></tr>
+        <tr><td>Reaction, episode cut</td><td>0:05.050</td><td>Same line, after the intro</td></tr>
+        <tr><td>Second reaction</td><td>1:02.000</td><td>Same line, after a long intro</td></tr>
+      </tbody>
+    </table>
+    <p>After ten seconds of playback the playheads should read 0:22.400, 0:15.050 and 1:12.000. Their progress — playhead minus cue — should all be 10.000&nbsp;s. If one reads 9.2&nbsp;s, that player is 0.8&nbsp;s behind.</p>
+
+    <h2>Troubleshooting</h2>
+    <h3>A player starts late every time</h3>
+    <p>It is buffering. Let it play for a few seconds, pause, then sync again. Blocking other videos' bandwidth by muting does not help; YouTube preloads what it preloads. If the player is on a slow connection, lower its quality in the player settings.</p>
+    <h3>A video will not play at all</h3>
+    <p>The panel shows YouTube's own error. Error 101 or 150 means the uploader disabled embedding; there is no legitimate way around that. Error 100 means the video is private or removed. Use the “Open on YouTube” button in the error overlay to confirm.</p>
+    <h3>Audio and video drift apart over a long session</h3>
+    <p>This is rare and usually caused by a playback-rate change. Check that every player is at the same speed; the rate selector is per player by design, so it is easy to change one and forget.</p>
+    <h3>Sync works but the audio is a mess</h3>
+    <p>Enable <strong>Shared audio</strong>. It keeps exactly one player unmuted, so you can compare pictures without overlapping sound, or use the per-player mute buttons to pick the track you want to hear.</p>
+    <h3>On mobile, playback does not start</h3>
+    <p>Mobile browsers require a user gesture before audible playback. Tap a player once, then use the dock. This is a platform rule, not a SyncLoom limitation.</p>
+
+    <h2>Sharing the result</h2>
+    <p>Press <strong>Create link</strong> in the share panel. The stored session includes the video ids, their order, every cue, volume, rate and loop flag, the layout and the session length. Anyone who opens the link gets the same stage without an account. The link can also be loaded later from the “Open a shared link” field.</p>
+
+    <div class="cta-band" style="margin-top:32px">
+      <div><h2>Put it into practice</h2><p>Two videos and a cue each is enough to see how it behaves.</p></div>
+      <div class="row"><a class="btn btn-primary" href="/multi-view">Open multi view</a><a class="btn" href="/how-it-works">How sync works</a></div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,84 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>How It Works</span></nav>
+  <h1>How SyncLoom works</h1>
+  <p class="lede">A technical walkthrough of both modules: how cues become synchronised playback, how loops and session timers interact, and how the testing engine verifies a result instead of assuming one.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="grid-2" style="align-items:start;gap:28px">
+    <div class="prose">
+      <h2>The player layer</h2>
+      <p>Every panel is an instance of the official YouTube IFrame Player API. SyncLoom does not proxy, re-encode or mirror video. The API is loaded lazily: nothing is requested from YouTube until you add your first video, so a visitor who only reads the page never pays for sixteen iframes.</p>
+      <p>Each player is wrapped in a small controller object that stores its cue, volume, rate and loop flag. All calls go through a guard that checks the player is ready, because the API throws if you seek or set a volume before <code>onReady</code> fires. When a player reports an error, the panel shows the platform's own reason and offers to reload that single player rather than breaking the page.</p>
+
+      <h2>Cue mathematics</h2>
+      <p>A cue is a timestamp <em>inside</em> a video. Synchronisation means aligning the <em>offsets from each cue</em>, not the raw playhead values. If video A has a cue at 12.4&nbsp;s and video B at 5.05&nbsp;s, then after three seconds of playback both should read 15.4&nbsp;s and 8.05&nbsp;s respectively. Their progress, <code>currentTime − cue</code>, should be equal.</p>
+      <p>That single subtraction is what the drift display measures. It is also why videos of different lengths can stay in sync: the cue defines the common origin, and the remaining duration only matters when one of them ends.</p>
+      <table>
+        <thead><tr><th>Player</th><th>Cue</th><th>Playhead after 3 s</th><th>Progress</th></tr></thead>
+        <tbody>
+          <tr><td>P1</td><td>0:12.400</td><td>0:15.400</td><td>3.000 s</td></tr>
+          <tr><td>P2</td><td>0:05.050</td><td>0:08.050</td><td>3.000 s</td></tr>
+          <tr><td>P3</td><td>1:02.000</td><td>1:05.000</td><td>3.000 s</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What "Sync all" actually does</h2>
+      <ol>
+        <li>Pause every ready player and seek it to its own cue.</li>
+        <li>Poll each player until its reported position is within 0.6&nbsp;s of the cue, or until a 3.5&nbsp;s timeout expires.</li>
+        <li>Call <code>playVideo()</code> on every player in the same tick.</li>
+        <li>Poll for the <code>PLAYING</code> state and record how long each player took, measured from the moment playback was requested.</li>
+        <li>Report the slowest start. If it exceeds 1.5&nbsp;s, the status says so instead of claiming a clean sync.</li>
+      </ol>
+      <p>During playback the controller samples the playheads twice a second. If the spread exceeds one second and drift correction is on, the lagging player is seeked forward and the correction is announced. Corrections are rate-limited to one every four seconds so a slow network does not turn into constant seeking.</p>
+
+      <h2>Looping and session length</h2>
+      <p>Looping is driven by the <code>ENDED</code> state, not by a timer. When a player ends, the controller checks three flags in order: the per-video loop, the global loop, and whether a session is running with loop-during-session enabled. If any is true, the player seeks back to its cue and plays again. Otherwise it stops and the panel reports that it finished.</p>
+      <p>The session timer is independent. It stores an absolute end timestamp and a 500&nbsp;ms interval renders the remaining time. When the timestamp passes, every player is paused, the countdown shows zero and the status changes to “session complete”. A five-minute video inside a three-minute session is therefore a normal, supported case: the session ends first. A forty-second clip inside a ten-minute session loops as needed.</p>
+
+      <h2>Sharing</h2>
+      <p>A share link is a small JSON document validated by the same module the browser uses. The server checks the schema, the video id format, the cue range, the layout name and the playback rates before writing it to disk under a random ten-character id. Loading a link re-validates it and rebuilds the stage. Invalid or tampered data is rejected with a readable error instead of half-loading a broken session.</p>
+    </div>
+
+    <div class="prose">
+      <h2>The testing engine</h2>
+      <p>A run is a job with a validated configuration, an isolated Chromium instance, a deadline and a report directory. The lifecycle is deliberately boring, because boring is what makes results trustworthy.</p>
+      <ol>
+        <li><strong>Validate.</strong> Field-level checks run in the browser and again on the server. The server also resolves each hostname and rejects private, loopback and link-local addresses unless the operator has explicitly allowed them.</li>
+        <li><strong>Launch and prove.</strong> Chromium is started and asked to render a known document. If that fails, the run fails immediately with the actual launch error rather than producing empty “successes”.</li>
+        <li><strong>Execute.</strong> A bounded worker pool pulls tasks. Every task gets a fresh browser context with its own cookies, cache and storage. Blocked patterns and resource types are applied per context.</li>
+        <li><strong>Verify.</strong> Pageview success requires an HTTP status below 400 <em>and</em> a non-empty document title. Video success requires the playhead to advance at least one second while unpaused. Stress success requires a status below 400.</li>
+        <li><strong>Record.</strong> Each result is appended to <code>views.jsonl</code> immediately. <code>summary.json</code> is rewritten atomically through a temporary file and a rename, so a crash never leaves a half-written summary.</li>
+        <li><strong>Shut down.</strong> New work stops at the deadline minus the reserve. In-flight tasks finish, contexts close, the browser closes, and the final summary records the stop reason.</li>
+      </ol>
+
+      <h2>Why a run can stop early</h2>
+      <table>
+        <thead><tr><th>Stop reason</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>work_completed</code></td><td>Every queued task finished and the pool drained.</td></tr>
+          <tr><td><code>user_request</code></td><td>You pressed Stop. Completed results are kept.</td></tr>
+          <tr><td><code>time_budget_exhausted</code></td><td>The deadline arrived. Status is <em>stopped</em>, not <em>completed</em>.</td></tr>
+          <tr><td><code>server_shutdown</code></td><td>The process received SIGINT or SIGTERM and drained gracefully.</td></tr>
+          <tr><td><code>error</code></td><td>Launch or engine failure. The message is in the log and the summary.</td></tr>
+        </tbody>
+      </table>
+      <p>A run whose browser never started is marked <code>failed</code>, never <code>completed</code>. A run that verified nothing reports zero successes. That is the point.</p>
+
+      <h2>Error taxonomy</h2>
+      <p>Results carry a machine-readable <code>errorCode</code> alongside a human message: <code>navigation_timeout</code>, <code>navigation_failed</code>, <code>http_error</code>, <code>missing_title</code>, <code>no_player</code>, <code>playback_not_verified</code>, <code>player_error_150</code>, <code>platform_blocked</code>, <code>request_timeout</code>. Aggregating these is far more useful than counting failures, because it separates “your server returned 500” from “the video refused to play in an embed”.</p>
+
+      <h2>Video mode and view counts</h2>
+      <p>Video mode clicks the player, then samples <code>currentTime</code> from the media element inside the frame. It reports how many seconds actually advanced. It also scans the page for platform notices such as a sign-in verification prompt, and reports them verbatim as <code>platform_blocked</code>.</p>
+      <p>What it does not do is claim a view. View counting is decided by YouTube from signals this tool neither has nor should fake. <a href="/guides/youtube-view-counting">The dedicated guide explains the mechanics</a> and why a “successful” bot usually produces no counted view.</p>
+
+      <div class="cta-band" style="margin-top:32px">
+        <div><h2>See it in practice</h2><p>Open the multi view or run a pageview test against a site you own.</p></div>
+        <div class="row"><a class="btn btn-primary" href="/multi-view">Multi view</a><a class="btn" href="/browser-testing">Testing lab</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

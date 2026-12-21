@@ -1,0 +1,277 @@
+<%- include('../partials/head') %>
+<div class="container tool-shell">
+  <div class="tool-head">
+    <div>
+      <h1>YouTube Multi View</h1>
+      <p>Add videos from links, a channel or a search. Align them with audio cues, then drive every player from one control dock. Free, no account, up to 16 videos.</p>
+    </div>
+    <div class="row">
+      <span class="badge badge-success"><span class="badge-dot"></span>Free · no login</span>
+      <button class="btn btn-sm" type="button" id="help-btn"><%- include('../partials/icon', { name: 'info' }) %>How to sync</button>
+      <button class="btn btn-sm" type="button" id="shortcuts-btn"><%- include('../partials/icon', { name: 'terminal' }) %>Shortcuts</button>
+    </div>
+  </div>
+
+  <div class="tool-layout">
+    <aside class="aside" aria-label="Video sources and session settings">
+      <section class="card aside-card">
+        <div class="panel-head">
+          <h2>Add videos</h2>
+          <span class="badge" id="video-count-badge">0 / 16</span>
+        </div>
+        <div class="tabbar" role="tablist" aria-label="Video source">
+          <button type="button" role="tab" id="tab-link" aria-controls="panel-link" aria-selected="true" data-tab="link">Links</button>
+          <button type="button" role="tab" id="tab-channel" aria-controls="panel-channel" aria-selected="false" data-tab="channel">Channel</button>
+          <button type="button" role="tab" id="tab-search" aria-controls="panel-search" aria-selected="false" data-tab="search">Search</button>
+        </div>
+
+        <div class="tabpanel" id="panel-link" role="tabpanel" aria-labelledby="tab-link">
+          <label class="label" for="url-input">YouTube links or ids</label>
+          <textarea class="textarea" id="url-input" rows="4" spellcheck="false" placeholder="One per line, for example:&#10;https://www.youtube.com/watch?v=dQw4w9WgXcQ&#10;https://youtu.be/aqz-KE-bpKQ&#10;https://www.youtube.com/shorts/9bZkp7q19f0"></textarea>
+          <div class="field-error" id="url-error" role="alert"></div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-primary btn-sm" type="button" id="add-url-btn"><%- include('../partials/icon', { name: 'plus' }) %>Add video</button>
+            <button class="btn btn-sm" type="button" id="paste-btn">Paste</button>
+          </div>
+          <p class="hint" style="margin-top:8px">A <code>?t=</code> timestamp in the link becomes that video's audio cue. Duplicates are allowed on purpose.</p>
+        </div>
+
+        <div class="tabpanel" id="panel-channel" role="tabpanel" aria-labelledby="tab-channel" hidden>
+          <label class="label" for="channel-input">Channel handle or URL</label>
+          <div class="share-box">
+            <input class="input" id="channel-input" placeholder="@handle or channel URL" autocomplete="off">
+            <button class="btn btn-sm" type="button" id="channel-btn">Load</button>
+          </div>
+          <p class="hint">Uses the channel's public upload feed, so you get the latest 15 uploads without an API key.</p>
+          <div id="channel-results" class="result-list"></div>
+        </div>
+
+        <div class="tabpanel" id="panel-search" role="tabpanel" aria-labelledby="tab-search" hidden>
+          <label class="label" for="search-input">Search YouTube</label>
+          <div class="share-box">
+            <input class="input" id="search-input" type="search" placeholder="Search videos" autocomplete="off">
+            <button class="btn btn-sm" type="button" id="search-btn">Search</button>
+          </div>
+          <p class="hint">Results come from YouTube's public results page. Add any result with one click.</p>
+          <div id="search-results" class="result-list"></div>
+        </div>
+      </section>
+
+      <section class="card aside-card">
+        <div class="panel-head">
+          <h2>Queue <span class="badge" id="queue-count">0</span></h2>
+          <button class="icon-btn" type="button" id="clear-all-btn" aria-label="Remove all videos" data-tip="Remove all"><%- include('../partials/icon', { name: 'trash' }) %></button>
+        </div>
+        <div class="queue-list" id="queue-list"></div>
+        <div class="empty-state" id="queue-empty">
+          <%- include('../partials/icon', { name: 'list' }) %>
+          <strong>No videos yet</strong>
+          Paste a link above to create your first player.
+        </div>
+        <p class="hint" style="margin-top:10px">Drag the handle to reorder. The player grid follows this order.</p>
+      </section>
+
+      <section class="card aside-card">
+        <div class="panel-head"><h2>Share session</h2></div>
+        <label class="label" for="session-title">Session title</label>
+        <input class="input" id="session-title" maxlength="120" placeholder="Optional title" autocomplete="off">
+        <div class="row" style="margin-top:8px">
+          <button class="btn btn-primary btn-sm" type="button" id="share-btn"><%- include('../partials/icon', { name: 'share' }) %>Create link</button>
+          <button class="btn btn-sm" type="button" id="copy-share-btn" disabled><%- include('../partials/icon', { name: 'copy' }) %>Copy</button>
+        </div>
+        <input class="input" id="share-url" readonly placeholder="No link yet" style="margin-top:8px" aria-label="Shareable session link">
+        <p class="hint" id="share-status">The link carries video ids, order, cues, loop settings and layout.</p>
+        <div class="divider"></div>
+        <label class="label" for="load-url">Open a shared link</label>
+        <div class="share-box">
+          <input class="input" id="load-url" placeholder="Paste a session link or id" autocomplete="off">
+          <button class="btn btn-sm" type="button" id="load-share-btn">Open</button>
+        </div>
+      </section>
+
+      <section class="card aside-card">
+        <div class="panel-head"><h2>Playback settings</h2></div>
+        <div class="stack-sm">
+          <label class="switch"><input type="checkbox" id="shared-audio-toggle"><span class="switch-track"></span><span>Shared audio: keep one player unmuted</span></label>
+          <label class="switch"><input type="checkbox" id="loop-all-toggle"><span class="switch-track"></span><span>Loop every video</span></label>
+          <label class="switch"><input type="checkbox" id="autoplay-toggle" checked><span class="switch-track"></span><span>Play after adding a video</span></label>
+          <label class="switch"><input type="checkbox" id="drift-toggle" checked><span class="switch-track"></span><span>Correct drift while playing</span></label>
+        </div>
+        <div class="divider"></div>
+        <button class="btn btn-sm btn-block" type="button" id="restore-btn" hidden><%- include('../partials/icon', { name: 'restart' }) %>Restore previous session</button>
+        <p class="hint" id="restore-hint" hidden></p>
+      </section>
+    </aside>
+
+    <div class="studio">
+      <div class="toolbar" role="toolbar" aria-label="Global playback controls">
+        <div class="toolbar-group">
+          <button class="btn btn-sm btn-primary" type="button" id="play-all"><%- include('../partials/icon', { name: 'play' }) %>Play all</button>
+          <button class="btn btn-sm" type="button" id="pause-all"><%- include('../partials/icon', { name: 'pause' }) %>Pause</button>
+          <button class="btn btn-sm" type="button" id="stop-all"><%- include('../partials/icon', { name: 'stop' }) %>Stop</button>
+        </div>
+        <div class="sep" aria-hidden="true"></div>
+        <div class="toolbar-group">
+          <button class="btn btn-sm" type="button" id="sync-all" data-tip="Seek every player to its cue, then play"><%- include('../partials/icon', { name: 'sync' }) %>Sync all</button>
+          <button class="btn btn-sm" type="button" id="restart-all"><%- include('../partials/icon', { name: 'restart' }) %>Restart</button>
+          <button class="btn btn-sm" type="button" id="mute-all"><%- include('../partials/icon', { name: 'volume-x' }) %>Mute all</button>
+          <button class="btn btn-sm" type="button" id="unmute-all"><%- include('../partials/icon', { name: 'volume' }) %>Unmute</button>
+        </div>
+        <div class="sep" aria-hidden="true"></div>
+        <div class="toolbar-group">
+          <button class="btn btn-sm" type="button" id="test-audio-btn" data-tip="Play each video alone for a few seconds"><%- include('../partials/icon', { name: 'headphones' }) %>Test audio</button>
+          <button class="btn btn-sm" type="button" id="test-sync-btn" data-tip="Measure how closely the players start together"><%- include('../partials/icon', { name: 'activity' }) %>Test sync</button>
+        </div>
+        <div class="spacer"></div>
+        <label class="label" for="layout-select">Layout</label>
+        <select class="select" id="layout-select" aria-label="Grid layout">
+          <option value="auto">Auto</option>
+          <option value="1">1 video</option>
+          <option value="2">2 videos</option>
+          <option value="3">3 videos</option>
+          <option value="4">4 videos</option>
+          <option value="5">5 videos</option>
+          <option value="6">6 videos</option>
+          <option value="8">8 videos</option>
+          <option value="9">9 videos</option>
+          <option value="12">12 videos</option>
+          <option value="16">16 videos</option>
+        </select>
+        <button class="icon-btn" type="button" id="fullscreen-btn" aria-label="Toggle fullscreen" data-tip="Fullscreen"><%- include('../partials/icon', { name: 'maximize' }) %></button>
+      </div>
+
+      <div class="session-bar" aria-label="Session timer">
+        <span class="label">Session</span>
+        <input class="input time-input" id="session-h" type="number" inputmode="numeric" min="0" max="23" value="0" aria-label="Session hours">
+        <span class="faint">:</span>
+        <input class="input time-input" id="session-m" type="number" inputmode="numeric" min="0" max="59" value="10" aria-label="Session minutes">
+        <span class="faint">:</span>
+        <input class="input time-input" id="session-s" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Session seconds">
+        <button class="btn btn-sm btn-primary" type="button" id="session-start"><%- include('../partials/icon', { name: 'clock' }) %>Start session</button>
+        <button class="btn btn-sm" type="button" id="session-stop" disabled>Stop</button>
+        <button class="btn btn-sm" type="button" id="session-reset">Reset</button>
+        <div class="spacer"></div>
+        <span class="label">Remaining</span>
+        <span class="countdown" id="countdown">—</span>
+        <label class="switch" data-tip="Restart videos when they end while the session runs"><input type="checkbox" id="session-loop" checked><span class="switch-track"></span><span>Loop during session</span></label>
+        <span class="badge" id="loop-status">Loop off</span>
+      </div>
+
+      <div class="status-strip" id="status-strip" aria-live="polite">
+        <span><span class="dot" id="status-dot"></span><span id="status-text">Ready. Add a video to begin.</span></span>
+        <span>Players: <b id="status-players">0</b></span>
+        <span>Playing: <b id="status-playing">0</b></span>
+        <span>Buffering: <b id="status-buffering">0</b></span>
+        <span>Max drift: <b id="status-drift">0.00s</b></span>
+        <span>Opened in this session: <b id="status-opens">0</b></span>
+      </div>
+
+      <p class="hint" id="view-count-note">Public view counts are YouTube's own reported numbers. “Opened in this session” counts how many videos you added here — it is not a view, and this tool never tries to inflate YouTube statistics.</p>
+
+      <div class="stage-grid" id="stage-grid" data-layout="auto" aria-live="off"></div>
+
+      <div class="empty-state" id="stage-empty">
+        <%- include('../partials/icon', { name: 'youtube' }) %>
+        <strong>Your stage is empty</strong>
+        Add a YouTube link to create a player. Every player is an official YouTube embed, so playback follows YouTube's own rules.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="help-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="help-title">How audio-cue sync works</h2>
+        <p>Three steps, about thirty seconds.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><%- include('../partials/icon', { name: 'x' }) %></button>
+    </div>
+    <div class="modal-body prose" style="max-width:none">
+      <ol>
+        <li><strong>Add every video.</strong> Paste links, load a channel's uploads or search. Each one becomes its own player.</li>
+        <li><strong>Find a shared audio cue.</strong> In each player, pause on the same audible moment (a word, a clap, a beat) and press <em>Set</em>. The timestamp is stored for that video.</li>
+        <li><strong>Press Sync all.</strong> Every player seeks to its own cue, waits until it is ready, then starts together. Drift correction keeps them aligned.</li>
+      </ol>
+      <p>The cue is the timestamp inside each video that should line up. A 5-minute video and a 40-second clip can still sync if their cues describe the same moment.</p>
+      <p>Buffering is the main reason a player can start late. SyncLoom waits for each player's ready state and reports how far the slowest one lagged, instead of pretending everything started at once.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" type="button" data-close-modal>Close</button>
+      <a class="btn btn-primary btn-sm" href="/guides/sync-audio-cues">Read the full guide</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="shortcuts-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <p>Shortcuts are ignored while you type in a field.</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-modal aria-label="Close"><%- include('../partials/icon', { name: 'x' }) %></button>
+    </div>
+    <div class="modal-body">
+      <table class="results-table">
+        <tbody>
+          <tr><td><span class="kbd">Space</span></td><td>Play or pause every player</td></tr>
+          <tr><td><span class="kbd">S</span></td><td>Sync all players to their cues</td></tr>
+          <tr><td><span class="kbd">R</span></td><td>Restart every player from its cue</td></tr>
+          <tr><td><span class="kbd">M</span></td><td>Mute or unmute everything</td></tr>
+          <tr><td><span class="kbd">L</span></td><td>Toggle looping</td></tr>
+          <tr><td><span class="kbd">F</span></td><td>Fullscreen the grid</td></tr>
+          <tr><td><span class="kbd">1</span>–<span class="kbd">9</span></td><td>Switch grid layout</td></tr>
+          <tr><td><span class="kbd">?</span></td><td>Open this dialog</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-foot"><button class="btn btn-sm" type="button" data-close-modal>Close</button></div>
+  </div>
+</div>
+
+<template id="player-template">
+  <article class="player" data-uid="">
+    <header class="player-head">
+      <span class="player-index">1</span>
+      <div class="player-titles">
+        <div class="player-title">Loading video…</div>
+        <div class="player-sub">YouTube</div>
+      </div>
+      <button class="icon-btn" type="button" data-action="remove" aria-label="Remove video"><%- include('../partials/icon', { name: 'x' }) %></button>
+    </header>
+    <div class="player-frame">
+      <div class="player-mount"></div>
+      <div class="player-overlay"><div class="spin"></div><span>Loading player…</span></div>
+      <div class="player-buffering" hidden><span class="spin" style="width:10px;height:10px"></span>Buffering</div>
+    </div>
+    <div class="player-bar">
+      <button class="icon-btn" type="button" data-action="toggle" aria-label="Play or pause"><%- include('../partials/icon', { name: 'play' }) %></button>
+      <button class="icon-btn" type="button" data-action="mute" aria-label="Mute"><%- include('../partials/icon', { name: 'volume' }) %></button>
+      <input class="range" type="range" min="0" max="100" step="1" value="100" data-action="volume" aria-label="Volume">
+      <span class="time" data-role="time">0:00 / 0:00</span>
+      <select class="select" data-action="rate" aria-label="Playback speed" style="min-height:28px;font-size:.72rem;padding:2px 26px 2px 7px;width:auto">
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="0.75">0.75×</option>
+        <option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option>
+        <option value="1.5">1.5×</option>
+        <option value="1.75">1.75×</option>
+        <option value="2">2×</option>
+      </select>
+      <button class="icon-btn" type="button" data-action="loop" aria-label="Toggle loop for this video" data-tip="Loop this video"><%- include('../partials/icon', { name: 'repeat' }) %></button>
+      <span class="player-state" data-role="state">idle</span>
+    </div>
+    <div class="cue-row">
+      <span class="label">Audio cue</span>
+      <input class="input cue-input" type="text" inputmode="decimal" placeholder="0:00.000" data-action="cue" aria-label="Audio cue timestamp">
+      <button class="btn btn-sm" type="button" data-action="set-cue" data-tip="Use this player's current playhead">Set</button>
+      <button class="btn btn-sm" type="button" data-action="test-cue" data-tip="Seek here and play this video alone">Test</button>
+      <button class="btn btn-sm" type="button" data-action="seek-cue" data-tip="Seek without playing">Seek</button>
+    </div>
+  </article>
+</template>
+
+<%- include('../partials/footer') %>

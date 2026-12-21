@@ -1,0 +1,70 @@
+<%- include('../partials/head') %>
+<div class="container page-head">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><span>Safe load testing</span></nav>
+  <h1>How to load-test your own website safely</h1>
+  <p class="lede">Enough load to find the limit, not enough to become the outage. A short, practical method for using stress mode without regrets.</p>
+</div>
+
+<div class="container" style="padding-bottom:48px">
+  <div class="prose">
+    <h2>Before the first request</h2>
+    <ul>
+      <li><strong>Confirm you are allowed to test.</strong> Your own staging environment, or production with written approval. Never a third party's site.</li>
+      <li><strong>Tell anyone who shares the infrastructure.</strong> A load test looks exactly like an attack to an on-call engineer.</li>
+      <li><strong>Pick a target that is representative.</strong> A static marketing page and a database-backed search endpoint have completely different limits.</li>
+      <li><strong>Know how to stop.</strong> The Stop button aborts in-flight requests. The time budget is the backstop if you close the tab.</li>
+    </ul>
+
+    <h2>Choose settings that produce a useful number</h2>
+    <table>
+      <thead><tr><th>Setting</th><th>Start with</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Request volume</td><td>50</td><td>Enough to see a distribution, small enough to abort quickly.</td></tr>
+        <tr><td>Concurrency</td><td>2–5</td><td>Each concurrent request competes for the same server capacity. Raising it raises pressure, not insight.</td></tr>
+        <tr><td>Stop after</td><td>30–60 s</td><td>Long enough for caches and connections to warm, short enough to stay reversible.</td></tr>
+        <tr><td>Time budget</td><td>120 s</td><td>A hard ceiling that includes shutdown time.</td></tr>
+        <tr><td>Navigation timeout</td><td>30 000 ms</td><td>Requests slower than this are recorded as timeouts rather than hanging.</td></tr>
+      </tbody>
+    </table>
+    <p>Increase one variable at a time. Doubling both volume and concurrency tells you nothing about which change caused the result.</p>
+
+    <h2>Reading the report</h2>
+    <p>Stress results aggregate into <code>summary.json</code> under <code>aggregates</code>:</p>
+    <ul>
+      <li><strong>p50</strong> is the typical experience. If p50 is climbing, the server is queueing.</li>
+      <li><strong>p95 and p99</strong> are the tail. A p50 of 120&nbsp;ms with a p99 of 4&nbsp;s means a small share of users wait a long time — usually a cache miss, a lock or a cold worker.</li>
+      <li><strong>Error rate</strong> is the first thing to watch, not the last. A rising error rate means you have already found the limit; more requests only generate noise.</li>
+      <li><strong>Throughput</strong> (requests per second) tells you how the aggregate scales. If it flattens while concurrency rises, the bottleneck is saturated.</li>
+      <li><strong>Status codes</strong> separate client errors (4xx) from server errors (5xx). A 429 means rate limiting, which is a deliberate limit, not a crash.</li>
+    </ul>
+
+    <h2>When to stop</h2>
+    <p>Stop when any of these happens:</p>
+    <ul>
+      <li>the error rate rises above a level you consider acceptable for the test</li>
+      <li>p95 latency doubles compared with the previous step</li>
+      <li>CPU, memory or database connections approach their ceiling</li>
+      <li>the host starts shedding requests or returning 5xx</li>
+    </ul>
+    <p>Press Stop, then read the partial report. The engine preserves every completed request, so a stopped run is still a valid data point — the summary status will be <code>stopped</code>, not <code>completed</code>, which is the honest label.</p>
+
+    <h2>What stress mode does not measure</h2>
+    <p>It measures HTTP request behaviour, not full page rendering. If you need to know whether a page renders, use pageview mode. If you need to know whether a player plays, use video mode. Stress mode deliberately skips the browser so that it can produce many samples without allocating a Chromium context per request.</p>
+    <p>It also does not simulate realistic user journeys. A single URL hammered concurrently is a capacity probe, not a user simulation. For journeys, script them in your own test suite.</p>
+
+    <h2>A worked sequence</h2>
+    <ol>
+      <li>Run 50 requests at concurrency 2. Record p95 and error rate.</li>
+      <li>Run 100 requests at concurrency 2. If p95 is stable, the server is not saturated.</li>
+      <li>Run 100 requests at concurrency 5. Compare p95. If it doubles, you have found the knee.</li>
+      <li>Run 100 requests at concurrency 10. If the error rate rises, stop; the previous step was your practical limit.</li>
+    </ol>
+    <p>Each step is a separate run with its own report directory, so the comparison is reproducible.</p>
+
+    <div class="cta-band" style="margin-top:32px">
+      <div><h2>Run your first test</h2><p>Start with 50 requests and concurrency 2.</p></div>
+      <div class="row"><a class="btn btn-primary" href="/browser-testing">Open the testing lab</a><a class="btn" href="/how-it-works">How the engine works</a></div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>
